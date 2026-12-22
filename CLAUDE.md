@@ -38,4 +38,6 @@ V1.7.0 / Engine V1.5.6 (22.12.2026, Freigabe Nutzerin/Nutzer): Gebäudewechsel-V
 
 V1.7.1 (22.12.2026): Antworten der Nutzerin/des Nutzers umgesetzt – Frühaufsicht bei späterem Unterrichtsbeginn = Ankunft zur 1. Stunde; Busaufsicht verlängert die Rückfahrt um 40 min (Profilfeld bus_duty_minutes); PH/CH/BI ab Jg. 10 ausdrücklich C (vorher schon über Jahrgangsregel). UI-Test 54/54, keine offenen Prüfpunkte mehr bei den Testplänen.
 
+V1.7.2 (22.12.2026): Repository https://github.com/Kuiki86/Fahrplan-Optimierer (öffentlich, AGPL-3.0 wegen PyMuPDF; Entscheidung der Nutzerin/des Nutzers). Web-App in `docs/` für GitHub Pages (Branch main, Ordner /docs); Pages muss in den Repo-Einstellungen eingeschaltet werden (über die Sitzung nicht erlaubt). Datenschutz: keine fremden Server mehr (Schriften selbst gehostet statt Google Fonts, CDN-Ersatzquelle entfernt), UI-Test prüft das (55/55). Fußzeile mit Quellcode-Link (AGPL § 13), THIRD_PARTY_NOTICES.md und licenses/.
+
 Offen: `claude plugin validate` und Host-Installation; Start im echten Artefakt-Viewer mit Pyodide vom CDN bestätigen; reale kontrollierte Importprüfung; Git-Repository/GitHub Pages nach Freigabe (öffentlich nur nach Zustimmung); bei Vorliegen V1.5.7 zuerst Diff und Regression.
