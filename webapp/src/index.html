@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Fahrplan-Optimierer</title>
+<meta name="claude:search" content="Web-App zum Planen schulischer Fahrgemeinschaften für A- und B-Wochen. Man prüft Termine, stellt Kapazität, Fahrtage und Aufsichten je Lehrkraft ein, berechnet mit einem exakten Solver einen auditierten Fahrplan, pflegt ein Änderungsjournal und exportiert ein PDF. Weiße Arbeitsfläche mit schwarzer Schrift, zinnoberroten Akzenten und Wochenraster wie ein Stundenplan.">
+<style>
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Sofia Sans Condensed";font-weight:700;font-display:swap;src:url(fonts/sofia-sans-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Sofia Sans Condensed";font-weight:800;font-display:swap;src:url(fonts/sofia-sans-condensed-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f2ede9);--mute:light-dark(#5d5753,#a89f99);--line:light-dark(#d9d4d0,#3a302b);--soft:light-dark(#f6f3f1,#1d1613);--acc:#ff4a1c;--accink:light-dark(#c93208,#ff7a52);--blue:light-dark(#164ead,#7fa8ff);--ok:light-dark(#1d6b3a,#6fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:8px}h3{font-size:22px;margin:22px 0 8px}
+p{max-width:70ch}small,.mute{color:var(--mute)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text],input[type=date],input[type=number],input[type=time],textarea{min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+header{background:var(--acc);color:#fff;padding:18px clamp(16px,4vw,40px) 0}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+header h1{font-size:clamp(34px,6vw,52px)}
+#engine{font-size:14px;max-width:46ch}#engine b{font-weight:600}
+.bar{height:4px;background:rgba(255,255,255,.35);margin-top:6px;border-radius:2px}.bar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .3s}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px 14px;border-radius:6px 6px 0 0;font-weight:600;white-space:nowrap;min-height:44px;display:flex;align-items:center;gap:6px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+nav a span{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:20px}
+main{max-width:1240px;margin:auto;padding:24px clamp(16px,4vw,40px) 64px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.note{border-left:4px solid var(--acc);background:var(--soft);padding:10px 14px;margin:12px 0;border-radius:0 6px 6px 0}
+.note.ok{border-color:var(--ok)}.note.bad{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:600;white-space:pre-wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpis div{background:var(--soft);padding:10px 12px;border-radius:6px}.kpis b{display:block;font:800 32px/1 "Sofia Sans Condensed",sans-serif}.kpis small{font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line)}
+.tag.ok{color:var(--ok);border-color:currentColor}.tag.bad{color:var(--bad);border-color:currentColor}.tag.warn{color:var(--accink);border-color:currentColor}
+</style>
+<header>
+ <div class="top">
+  <div><h1>Fahrplan-Optimierer</h1></div>
+  <div id="engine"><b>Engine wird gestartet …</b><div class="bar"><i id="pbar"></i></div></div>
+ </div>
+ <nav id="nav">
+  <a href="#daten"><span>1</span>Hochladen</a>
+  <a href="#pruefung"><span>2</span>Prüfen</a>
+  <a href="#konfiguration"><span>3</span>Konfiguration</a>
+  <a href="#fahrplan"><span>4</span>Fahrplan</a>
+  <a href="#aenderungen"><span>5</span>Änderungen</a>
+ </nav>
+</header>
+<main>
+
+<section data-view="daten">
+<style>
+.pres td{font-size:14px;white-space:nowrap}.pres .w{display:block}.pres .c{text-decoration:underline}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:8px;border:3px dashed var(--acc);border-radius:12px;padding:clamp(28px,6vw,56px) 16px;margin:16px 0;background:var(--soft);cursor:pointer}
+.drop.over{background:light-dark(#ffe6dd,#3a1d12)}
+.drop b{font:800 clamp(24px,4vw,34px)/1.1 "Sofia Sans Condensed",sans-serif}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.prof{border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:12px 0}
+.prof summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.prof table input,.prof table select{width:100%;min-width:60px}.prof td{padding:4px}.prof h4{margin:14px 0 4px}
+#prog{border:2px solid var(--ink);border-radius:10px;padding:16px;margin:16px 0}
+#prog .head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+#prog .head b{font:800 22px/1.1 "Sofia Sans Condensed",sans-serif}
+.track{height:14px;background:var(--soft);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin:10px 0 6px}
+.track i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+.track.indet i{width:30%;animation:slide 1.2s ease-in-out infinite}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+.steps{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px;font-size:15px}
+.steps li::before{content:"○ ";color:var(--mute)}.steps li.on::before{content:"● ";color:var(--acc)}.steps li.ok::before{content:"✓ ";color:var(--ok)}
+.steps li.on{font-weight:600}
+</style>
+<h2>Stundenpläne hochladen</h2>
+<p>Zieh alle Untis-Stundenpläne der teilnehmenden Lehrkräfte hierher – einzelne PDFs, ZIP-Sammlungen oder beides gemischt. Die App liest alles mit dem Parser der Engine ein. Danach prüfst du nur noch die markierten Stellen. Alle Daten bleiben in diesem Browserfenster.</p>
+<div id="profBox"></div>
+<label class="drop" id="drop">
+ <b>PDFs oder ZIP hier ablegen</b>
+ <span>oder tippen, um Dateien auszuwählen (mehrere möglich)</span>
+ <input type="file" id="file" multiple accept=".pdf,.zip,.json,application/pdf,application/zip,application/json" aria-label="Stundenpläne auswählen">
+</label>
+<div id="prog" hidden aria-live="polite">
+ <div class="head"><b id="progT">Wird vorbereitet</b><span id="progTime" class="mute"></span></div>
+ <div class="track" id="progTrack"><i id="progBar"></i></div>
+ <div id="progD"></div>
+ <ol class="steps"><li data-st="boot">Rechen-Engine laden</li><li data-st="mupdf">PDF-Leser laden</li><li data-st="import">Stundenpläne lesen</li><li data-st="done">Prüfung vorbereiten</li></ol>
+ <div class="row"><button id="progCancel">Abbrechen</button></div>
+</div>
+<div id="loadMsg"></div>
+<div class="row"><button id="loadExample">Synthetisches Beispiel ansehen</button><button id="saveProject" disabled>Projekt speichern</button></div>
+<small class="mute">Eine gespeicherte Projektdatei (.json) kannst du ebenfalls hier ablegen.</small>
+<div id="dataSummary"></div>
+</section>
+
+<section data-view="pruefung">
+<style>
+.ev input,.ev select{width:100%;min-width:64px}.ev td{padding:4px}
+.pres td{font-size:14px;white-space:nowrap}.pres .w{display:block}.pres .c{text-decoration:underline}
+.issue{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:6px;padding:12px 14px;margin:10px 0}
+.issue.done{border-left-color:var(--ok)}
+.issue h4{margin:0 0 6px;font-size:17px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.opts button{font-weight:600;border-width:1px}.opts button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.who{display:flex;flex-wrap:wrap;gap:6px}.who label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:6px 12px;min-height:44px}
+.times{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+<h2>Eingelesene Pläne prüfen</h2>
+<div id="reviewBody"><p class="mute">Kein Importentwurf geladen. Geprüfte Daten überspringen diesen Schritt.</p></div>
+</section>
+
+<section data-view="konfiguration">
+<style>
+.cfg td{vertical-align:middle}.cfg select{min-width:64px}
+.days{display:flex;gap:4px;flex-wrap:wrap}
+.days button{min-width:44px;padding:0 6px;font-size:14px;border-width:1px}
+.days button[data-s=fest]{background:var(--ink);color:var(--bg)}
+.days button[data-s=nie]{background:var(--soft);color:var(--bad);border-color:var(--bad);text-decoration:line-through}
+.pt input{width:90px}
+</style>
+<h2>Kapazität, Fahrerwünsche, Stunden</h2>
+<div id="cfgBody"><p class="mute">Zuerst geprüfte Daten laden.</p></div>
+</section>
+
+<section data-view="fahrplan">
+<style>
+.grid{display:grid;grid-template-columns:90px repeat(5,minmax(0,1fr));border-top:2px solid var(--ink);margin-bottom:18px}
+.grid>div{border-bottom:1px solid var(--line);padding:6px;font-size:14px}
+.grid .h{font-weight:600;color:var(--mute)}.grid .t{font:800 18px/1.1 "Sofia Sans Condensed",sans-serif}
+.car{margin:0 0 6px;line-height:1.35}.car.blue{color:var(--blue)}.car .n{font-weight:600}
+.u{text-decoration:underline}
+@media(max-width:760px){.grid{grid-template-columns:repeat(5,minmax(150px,1fr));overflow-x:auto}.grid .t{grid-column:1/-1;background:var(--soft)}.grid .h.e{display:none}}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+</style>
+<h2 id="planTitle">Fahrplan</h2>
+<div id="planBody"><p class="mute">Noch keine Berechnung.</p></div>
+</section>
+
+<section data-view="aenderungen">
+<style>
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;margin:12px 0}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}.form select,.form input{color:var(--ink)}
+</style>
+<h2>Änderungen und Wünsche</h2>
+<div id="chgBody"><p class="mute">Zuerst einen auditierten Ausgangsplan berechnen.</p></div>
+</section>
+</main>
+<footer style="border-top:1px solid var(--line);padding:18px clamp(16px,4vw,40px) 40px;max-width:1240px;margin:auto;font-size:14px;color:var(--mute)">
+ Fahrplan-Optimierer · freie Software unter der GNU AGPL-3.0 · <a id="srcLink" href="__SOURCE_URL__">Quellcode und Lizenzen</a><br>
+ Alle Stundenpläne und Ergebnisse bleiben in diesem Browser. Die App lädt nichts von fremden Servern.
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const DAYS=['Mo','Di','Mi','Do','Fr'],DAYL=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag'];
+const METRIC={target_deviation:'Abweichung Fahrtagziel',mixed_passengers:'Gemischte Hin-Mitfahrer (Gebäude)',mixed_duty_passengers:'Gemischte Aufsichtsmitfahrer',solo_legs:'Alleinfahrten',vehicle_days:'Fahrzeugtage',week_imbalance:'A/B-Ungleichgewicht',negative_building_changes:'Gebäudewechsel an Fahrtagen'};
+const METRIC_ORDER=['target_deviation','mixed_passengers','mixed_duty_passengers','solo_legs','vehicle_days','week_imbalance','negative_building_changes'];
+const PROFILE={balanced:'Ausgewogen (Standard)',fair:'Fair (Wochenbalance)',efficient:'Effizient (wenig Fahrzeuge)'};
+{const a=document.getElementById('srcLink');if(a&&a.getAttribute('href').startsWith('__'))a.replaceWith(document.createTextNode('Quellcode und Lizenzen im Paket-ZIP'))}
+const S={profile:null,defaultProfile:null,draft:null,data:null,cfgOk:false,confirmed:false,base:null,current:null,records:[],week:'AB',show:'current',example:null,busy:false};
+
+/* ---------- engine worker ---------- */
+let worker,seq=0,booted=false,mupdfReady=false,lastBoot=0,lastText='',lastDiag='',dog=null;const pending=new Map();
+const MB=n=>(n/1048576).toLocaleString('de-DE',{maximumFractionDigits:1});
+function onProgress(m){
+ if(m.stage==='boot'){lastBoot=Date.now();lastText=m.progress}
+ if(m.stage==='boot'&&!booted){$('#engine').firstElementChild.textContent=m.progress+(m.total?` (${MB(m.bytes)} von ${MB(m.total)} MB)`:'')+' …';$('#pbar').style.width=(m.pct||0)+'%'}
+ if(m.stage==='mupdf'){mupdfReady=m.pct>=100;const b=$('#busy');if(b&&!PROG.on)b.textContent=mupdfReady?'':`PDF-Leser wird im Hintergrund geladen (${Math.round(m.pct||0)} %)`}
+ if(PROG.on)PROG.update(m)}
+function startWorker(){
+ worker=new Worker('worker.js');booted=false;mupdfReady=false;
+ worker.onmessage=e=>{const m=e.data;if(m.progress){onProgress(m);return}
+  if(m.diag){lastDiag=m.diag;if(PROG.on)$('#progD').insertAdjacentHTML('beforeend','<div class="err">'+esc(m.diag)+'</div>');return}
+  const p=pending.get(m.id);if(!p)return;pending.delete(m.id);
+  if(m.raw!==undefined){const o=JSON.parse(m.raw);o.ok?p.res(o.value):p.rej(Object.assign(new Error(o.error),{type:o.type}))}
+  else m.ok?p.res(m.value):p.rej(new Error(m.error))};
+ worker.onerror=e=>{failAll('Der Rechenkern ist abgestürzt'+(e.message?' ('+e.message+')':'')+'. Er wird neu gestartet – bitte noch einmal versuchen.');restartWorker()};
+ lastBoot=Date.now();lastText='Start';lastDiag='';clearInterval(dog);
+ dog=setInterval(()=>{if(booted){clearInterval(dog);return}
+  if(Date.now()-lastBoot>60000&&!$('#stall')){$('#engine').insertAdjacentHTML('beforeend',`<div id="stall" style="background:#fff;color:#111;padding:8px;border-radius:6px;margin-top:6px;font-size:14px"><b>Start hängt seit über 60 s</b> bei: ${esc(lastText)}.${lastDiag?' '+esc(lastDiag):''} Oft blockiert ein Schul- oder Firmennetz die Downloads. <button id="reboot" style="min-height:36px">Neu starten</button></div>`);
+   $('#reboot').addEventListener('click',()=>{failAll('Neustart.');PROG.close();restartWorker()})}},2000);
+ bootEngine()}
+function failAll(text){for(const p of pending.values())p.rej(new Error(text));pending.clear();S.busy=false;document.body.style.cursor=''}
+function restartWorker(){try{worker.terminate()}catch(e){}$('#engine').innerHTML='<b>Engine wird neu gestartet …</b><div class="bar"><i id="pbar"></i></div>';startWorker()}
+const py=(fn,payload={},transfer=[])=>new Promise((res,rej)=>{const id=++seq;pending.set(id,{res,rej});worker.postMessage({id,fn,payload},transfer)});
+/* upload progress panel */
+const PROG={on:false,t0:0,last:0,timer:null,stage:'',
+ open(){this.on=true;this.t0=this.last=Date.now();$('#prog').hidden=false;this.set('boot',booted?100:undefined);if(booted)this.set(mupdfReady?'import':'mupdf');
+  this.timer=setInterval(()=>this.tick(),500);this.tick()},
+ close(){this.on=false;clearInterval(this.timer);$('#prog').hidden=true},
+ set(stage,pct){const order=['boot','mupdf','import','done'],k=order.indexOf(stage);this.stage=stage;
+  document.querySelectorAll('#prog .steps li').forEach((li,i)=>{li.className=i<k?'ok':i===k?'on':''});
+  $('#progT').textContent={boot:'Rechen-Engine wird geladen',mupdf:'PDF-Leser wird geladen',import:'Stundenpläne werden gelesen',done:'Prüfung wird vorbereitet'}[stage];
+  this.bar(pct)},
+ bar(pct){const tr=$('#progTrack');tr.classList.toggle('indet',pct==null);$('#progBar').style.width=pct==null?'':Math.max(2,Math.min(100,pct))+'%'},
+ update(m){this.last=Date.now();
+  if(m.stage==='boot'){this.set('boot',m.pct);$('#progD').textContent=m.progress+(m.total?` – ${MB(m.bytes)} von ${MB(m.total)} MB`:'')}
+  else if(m.stage==='mupdf'){if(m.pct>=100){this.set('import',0);$('#progD').textContent='Dateien werden übergeben …'}else{this.set('mupdf',m.pct);$('#progD').textContent=(m.total?`${MB(m.bytes)} von ${MB(m.total)} MB heruntergeladen`:'wird entpackt …')+' – nur beim ersten Mal'}}
+  else if(m.stage==='import'){if(m.count&&m.done>=m.count){this.set('done',100);$('#progD').textContent=`${m.count} Pläne gelesen`}else{this.set('import',m.pct);$('#progD').textContent=m.count?`Plan ${Math.min(m.done+1,m.count)} von ${m.count}${m.name?': '+m.name:''}`:'Dateien werden übergeben …'}}},
+ tick(){const s=Math.round((Date.now()-this.t0)/1000),idle=(Date.now()-this.last)/1000;
+  $('#progTime').textContent=s<60?`${s} s`:`${Math.floor(s/60)} min ${s%60} s`;
+  if(idle>45&&!$('#progD').dataset.slow){$('#progD').dataset.slow=1;$('#progD').insertAdjacentHTML('beforeend','<div class="mute">Seit 45 s keine Rückmeldung – langsames Netz oder sehr große Datei. Du kannst warten oder abbrechen.</div>')}
+  if(idle<=45&&$('#progD').dataset.slow)delete $('#progD').dataset.slow}};
+$('#progCancel').addEventListener('click',()=>{failAll('Einlesen abgebrochen.');PROG.close();restartWorker()});
+async function run(label,fn,payload){
+ if(S.busy)throw new Error('Eine Berechnung läuft bereits.');S.busy=true;document.body.style.cursor='progress';
+ const el=$('#busy');if(el)el.textContent=label;
+ try{return await py(fn,payload)}finally{S.busy=false;document.body.style.cursor='';if(el)el.textContent=''}}
+
+/* ---------- downloads ---------- */
+let dl;const dlReady=(async()=>{try{dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+async function save(filename,data,msgEl){
+ await dlReady;
+ try{
+  if(dl){await dl.save({filename,data});note(msgEl,'Gespeichert: '+filename,'ok');return}
+  const blob=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }catch(e){note(msgEl,e.code==='declined'?'Speichern abgebrochen.':'Speichern nicht möglich: '+(e.message||e.code),'bad')}}
+const note=(el,text,kind='')=>{if(el)el.innerHTML=`<div class="note ${kind}">${esc(text)}</div>`};
+const errBox=(el,e)=>{el.innerHTML=`<div class="note bad"><b>Von der Engine abgelehnt:</b> <span class="err">${esc(e.message||e)}</span></div>`};
+
+/* ---------- routing ---------- */
+const VIEWS=['daten','pruefung','konfiguration','fahrplan','aenderungen'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'daten';
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v)&&a.setAttribute('aria-current','page'))}
+addEventListener('hashchange',route);route();
+const go=v=>{location.hash=v};
+
+/* ---------- helpers ---------- */
+const codes=()=>[...new Set((S.data?.rows||[]).map(r=>r.code))].sort();
+const rowOf=(c,w,d)=>S.data.rows.find(r=>r.code===c&&r.week===w&&r.day===d);
+const hm=t=>{const[h,m]=t.split(':').map(Number);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const deep=o=>JSON.parse(JSON.stringify(o));
+function invalidate(){S.base=null;S.current=null;S.confirmed=false;renderPlan();renderChanges()}
+
+/* ---------- 1 Daten ---------- */
+function classify(obj){
+ if(obj&&obj.schema==='fahrplan-projekt/1')return'project';
+ if(obj&&Array.isArray(obj.rows)&&obj.reviewed===true)return'reviewed';
+ if(obj&&Array.isArray(obj.rows))return'draft';
+ throw new Error('Unbekanntes Format: weder Importentwurf noch geprüfte Daten noch Projektdatei.')}
+async function load(obj,label){
+ const msg=$('#loadMsg');
+ try{
+  const kind=classify(obj);S.records=[];S.base=null;S.current=null;S.confirmed=false;S.draft=null;S.data=null;
+  if(kind==='draft'){S.draft=obj;S.importInfo=null;REV=null;note(msg,label+': Importentwurf mit '+(obj.issues||[]).length+' offenen Prüfpunkten. Weiter mit der Terminprüfung.','');renderReview();go('pruefung')}
+  else if(kind==='reviewed'){S.data=obj;note(msg,label+': geprüfte Daten geladen.','ok');renderAll();go('konfiguration')}
+  else{
+   S.data=obj.data;S.records=obj.records||[];if(obj.profile){S.profile=obj.profile;storeProfile();renderProfile(false)}
+   if(obj.result){const a=await run('Projekt wird unabhängig auditiert …','inspect',{data:S.data,result:obj.result});
+    if(!a.audit.ok)throw new Error('Gespeicherter Plan besteht das Audit nicht: '+a.audit.errors.join('; '));
+    S.base={result:obj.result,audit:a.audit,view:a.view,metrics:a.metrics,diagnosis:a.diagnosis,data:S.data};S.confirmed=true}
+   note(msg,label+': Projekt geladen'+(obj.result?' – gespeicherter Plan erneut auditiert.':'.'),'ok');renderAll();go(obj.result?'fahrplan':'konfiguration')}
+ }catch(e){errBox(msg,e)}}
+/* ---------- Schulprofil ---------- */
+const PKEY='fahrplan.schulprofil.v1';
+function loadStoredProfile(){try{const t=localStorage.getItem(PKEY);return t?JSON.parse(t):null}catch(e){return null}}
+function storeProfile(){try{localStorage.setItem(PKEY,JSON.stringify(S.profile))}catch(e){}}
+function profText(p){const g={};for(const[k,v]of Object.entries(p.buildings||{}))(g[v]??=[]).push(k);return Object.entries(g).map(([l,ks])=>ks.join('+')+' → Standort '+l).join(' · ')}
+function renderProfile(open){
+ const el=$('#profBox'),P=S.profile;if(!P){el.innerHTML='';return}
+ const names=Object.keys(P.buildings),bsel=(v,k)=>`<select data-k="${k}">${names.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`,del='<td><button data-prm aria-label="Zeile entfernen">✕</button></td>';
+ el.innerHTML=`<details class="prof" ${open?'open':''}><summary>Schulprofil: <b>&nbsp;${esc(P.name)}&nbsp;</b> <span class="mute">(${esc(profText(P))}) – ansehen/ändern</span></summary>
+ <p class="mute">Legt fest, welches Gebäude ein Kasten im Stundenplan bedeutet: zuerst der Raum, dann das Fach, dann der Jahrgang. Die Fahrplanung unterscheidet zwei Standorte (B und C); Gebäude, die zusammen liegen, bekommen denselben Standort.</p>
+ <div class="form"><label>Name der Schule<input type="text" id="pfName" value="${esc(P.name)}"></label></div>
+ <h4>Gebäude</h4><div class="scroll"><table id="pfB"><thead><tr><th>Gebäude</th><th>Standort für die Fahrt</th><th></th></tr></thead><tbody>
+ ${Object.entries(P.buildings).map(([n,l])=>`<tr><td><input type="text" data-k="n" value="${esc(n)}" maxlength="6"></td><td><select data-k="l"><option ${l==='B'?'selected':''}>B</option><option ${l==='C'?'selected':''}>C</option></select></td>${del}</tr>`).join('')}</tbody></table></div>
+ <div class="row"><button data-add="pfB">Gebäude hinzufügen</button></div>
+ <h4>Räume</h4><div class="scroll"><table id="pfR"><thead><tr><th>Raum-Muster (z. B. A\\d+ = A und Ziffern)</th><th>Gebäude</th><th></th></tr></thead><tbody>
+ ${(P.rooms||[]).map(r=>`<tr><td><input type="text" data-k="p" value="${esc(r.pattern)}"></td><td>${bsel(r.building,'b')}</td>${del}</tr>`).join('')}</tbody></table></div>
+ <div class="row"><button data-add="pfR">Raumregel hinzufügen</button></div>
+ <h4>Fächer</h4><div class="scroll"><table id="pfS"><thead><tr><th>Fach (Kürzel)</th><th>Gebäude</th><th>ab Jahrgang</th><th>bis Jahrgang</th><th></th></tr></thead><tbody>
+ ${(P.subjects||[]).map(r=>`<tr><td><input type="text" data-k="s" value="${esc(r.subject)}" maxlength="3"></td><td>${bsel(r.building,'b')}</td><td><input type="number" data-k="f" min="5" max="13" value="${esc(r.from??'')}"></td><td><input type="number" data-k="t" min="5" max="13" value="${esc(r.to??'')}"></td>${del}</tr>`).join('')}</tbody></table></div>
+ <div class="row"><button data-add="pfS">Fachregel hinzufügen</button></div>
+ <h4>Jahrgänge</h4><div class="scroll"><table id="pfY"><thead><tr><th>von</th><th>bis</th><th>Gebäude</th><th></th></tr></thead><tbody>
+ ${(P.years||[]).map(r=>`<tr><td><input type="number" data-k="f" min="5" max="13" value="${esc(r.from)}"></td><td><input type="number" data-k="t" min="5" max="13" value="${esc(r.to)}"></td><td>${bsel(r.building,'b')}</td>${del}</tr>`).join('')}</tbody></table></div>
+ <small class="mute">Q1 = 12, Q2 = 13.</small>
+ <div class="row"><button data-add="pfY">Jahrgangsregel hinzufügen</button></div>
+ <h4>Aufsichten</h4><div class="form"><label>Busaufsicht verlängert die Rückfahrt um (Minuten)<input type="number" id="pfBus" min="0" max="120" value="${esc(P.bus_duty_minutes??0)}"></label></div>
+ <label class="row"><input type="checkbox" id="pfYellow" ${P.yellow_is_c?'checked':''} style="width:24px;height:24px"> Gelbe Kästen bedeuten Gebäude C (nur wenn der Plan so eingefärbt ist)</label>
+ <div class="row"><button id="pfSave">Profil als Datei sichern</button><label>Profil laden <input type="file" id="pfLoad" accept=".json"></label><button id="pfReset">Standardprofil wiederherstellen</button></div>
+ <div id="pfMsg"></div></details>`;
+ const box=el.querySelector('details');
+ box.addEventListener('change',e=>{if(e.target.id==='pfLoad')return;readProfile();if(e.target.dataset.k==='n')renderProfile(true)});
+ box.querySelectorAll('[data-prm]').forEach(b=>b.addEventListener('click',()=>{b.closest('tr').remove();readProfile();renderProfile(true)}));
+ box.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.add,n=names[0]||'B';
+  if(k==='pfB')S.profile.buildings['NEU'+(Object.keys(S.profile.buildings).length+1)]='B';if(k==='pfR')S.profile.rooms.push({pattern:'',building:n});
+  if(k==='pfS')S.profile.subjects.push({subject:'',building:n});if(k==='pfY')S.profile.years.push({from:5,to:5,building:n});renderProfile(true)}));
+ $('#pfSave').addEventListener('click',()=>save('schulprofil-'+S.profile.name.toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-')+'.json',JSON.stringify(S.profile,null,1),$('#pfMsg')));
+ $('#pfLoad').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());await py('check_profile',{profile:p});S.profile=p;storeProfile();renderProfile(true);note($('#pfMsg'),'Profil „'+p.name+'“ geladen.','ok')}catch(err){errBox($('#pfMsg'),err)}});
+ $('#pfReset').addEventListener('click',()=>{S.profile=deep(S.defaultProfile);storeProfile();renderProfile(true)})}
+async function readProfile(){
+ const el=$('#profBox'),rows=id=>[...el.querySelectorAll('#'+id+' tbody tr')],v=(tr,k)=>tr.querySelector(`[data-k="${k}"]`)?.value?.trim()??'';
+ const P={schema:'fahrplan-schulprofil/1',name:$('#pfName').value.trim()||'Schule',note:S.profile.note||'',
+  buildings:Object.fromEntries(rows('pfB').map(tr=>[v(tr,'n'),v(tr,'l')]).filter(([n])=>n)),
+  rooms:rows('pfR').map(tr=>({pattern:v(tr,'p'),building:v(tr,'b')})).filter(r=>r.pattern),
+  subjects:rows('pfS').map(tr=>{const o={subject:v(tr,'s').toUpperCase(),building:v(tr,'b')};if(v(tr,'f')&&v(tr,'t')){o.from=+v(tr,'f');o.to=+v(tr,'t')}return o}).filter(r=>r.subject),
+  years:rows('pfY').map(tr=>({from:+v(tr,'f'),to:+v(tr,'t'),building:v(tr,'b')})).filter(r=>r.from&&r.to),
+  yellow_is_c:$('#pfYellow').checked,bus_duty_minutes:Math.max(0,Math.round(+$('#pfBus').value||0))};
+ S.profile=P;
+ try{await py('check_profile',{profile:P});storeProfile();note($('#pfMsg'),'Profil gespeichert (in diesem Browser).','ok')}catch(e){errBox($('#pfMsg'),e)}}
+
+async function ingest(list){
+ const files=[...list];if(!files.length)return;const msg=$('#loadMsg');
+ const isJson=await Promise.all(files.map(async f=>/\.json$/i.test(f.name)||(await f.slice(0,64).text()).trimStart().startsWith('{')));
+ const json=files.filter((f,i)=>isJson[i]),plans=files.filter((f,i)=>!isJson[i]);
+ try{
+  if(json.length&&!plans.length){await load(JSON.parse(await json[0].text()),json[0].name);return}
+  if(!plans.length)return;
+  msg.innerHTML='';PROG.open();$('#progD').textContent=`${plans.length} Datei(en) werden übernommen …`;
+  const t0=Date.now(),files=await Promise.all(plans.map(async f=>({name:f.name,buf:await f.arrayBuffer()})));
+  if(S.busy)throw new Error('Es läuft noch eine Berechnung. Bitte kurz warten.');
+  S.busy=true;let v;try{v=await py('import',{files,profile:S.profile},files.map(f=>f.buf))}finally{S.busy=false;PROG.close()}
+  const secs=((Date.now()-t0)/1000).toLocaleString('de-DE',{maximumFractionDigits:1});
+  S.records=[];S.base=null;S.current=null;S.confirmed=false;S.data=null;S.draft=v.draft;S.importInfo=v;REV=null;
+  const n=new Set(v.draft.rows.map(r=>r.code)).size;
+  const iss=v.draft.issues||[],autoN=iss.filter(x=>x.type==='duplicate_pdf'||(x.auto&&x.auto.choice)).length;
+  const ps=v.profile_stats;
+  note(msg,`${plans.length} Datei(en) in ${secs} s eingelesen: ${v.files.length} Stundenpläne, ${n} Kürzel erkannt · ${autoN} Stellen automatisch entschieden · ${iss.length-autoN} offen.`+(ps?` Schulprofil „${S.profile.name}“: ${ps.reassigned} Termine anderem Standort zugeordnet${ps.unknown?', '+ps.unknown+' ohne eindeutiges Gebäude':''}.`:''),'ok');
+  renderAll();go('pruefung')
+ }catch(e){PROG.close();errBox(msg,e)}}
+$('#file').addEventListener('change',async e=>{const f=[...e.target.files];e.target.value='';await ingest(f)});
+{const d=$('#drop');d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});d.addEventListener('dragleave',()=>d.classList.remove('over'));
+ d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');ingest(e.dataTransfer.files)})}
+$('#loadExample').addEventListener('click',()=>S.example?load(deep(S.example),'Synthetisches Beispiel'):note($('#loadMsg'),'Engine lädt noch …'));
+$('#saveProject').addEventListener('click',()=>{
+ const proj={schema:'fahrplan-projekt/1',engine:S.engineVersion||'1.5.5',profile:S.profile,saved:new Date().toLocaleString('de-DE'),data:S.data,result:S.base?.result||null,records:S.records};
+ save('fahrplan-projekt.json',JSON.stringify(proj,null,2),$('#loadMsg'))});
+
+function renderSummary(){
+ const el=$('#dataSummary');$('#saveProject').disabled=!S.data;
+ if(!S.data){el.innerHTML='';return}
+ const cs=codes(),duties=S.data.rows.filter(r=>r.early_duty||r.bus_duty).length;
+ const cell=(c,d)=>['A','B'].map(w=>{const r=rowOf(c,w,d);if(!r)return`<span class="w mute">${w} frei</span>`;
+  return`<span class="w">${w} ${esc(hm(r.start))}–${esc(hm(r.end))} <span class="${r.building==='C'?'c':''}">${esc(r.building)}</span>${r.end_building&&r.end_building!==r.building?'→<span class="'+(r.end_building==='C'?'c':'')+'">'+esc(r.end_building)+'</span>':''}${r.early_duty?' <span class="tag" title="Frühaufsicht">Früh</span>':''}${r.bus_duty?' <span class="tag" title="Busaufsicht">Bus</span>':''}</span>`}).join('');
+ el.innerHTML=`<div class="kpis"><div><b>${cs.length}</b><small>Teilnehmende Kürzel</small></div><div><b>${S.data.rows.length}</b><small>Anwesenheitstage A+B</small></div><div><b>${duties}</b><small>Tage mit bestätigter Aufsicht</small></div><div><b>${S.data.reviewed?'ja':'nein'}</b><small>Sichtprüfung bestätigt</small></div></div>
+ <h3>Anwesenheit je Woche und Tag</h3><div class="scroll"><table class="pres stack"><thead><tr><th>Kürzel</th>${DAYL.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c)}</b></td>${[0,1,2,3,4].map(d=>`<td>${cell(c,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <small>Unterstrichen: C-Gebäude · Früh/Bus: bestätigte Aufsicht</small>`}
+
+/* ---------- 2 Terminprüfung ---------- */
+let REV=null;
+const toMin=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+m},fromMin=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const DUTY=/hof|geb|hut|jg|bus|aufsicht/i;
+function issueKind(x){
+ if(x.type==='duplicate_pdf')return'dup';
+ if(x.type==='unsupported_or_invalid_pdf'||x.type==='invalid_zip'||x.type==='unsupported_input')return'file';
+ if(x.type==='duplicate_day')return'dupday';
+ if(x.label==='Unbekanntes Gebäude')return'building';
+ if(x.label==='Mehrdeutige Woche'||x.label==='Überlagerte Termine')return'week';
+ if('y' in x||(x.label&&DUTY.test(x.label)))return'duty';
+ return'other'}
+function slotTimes(slots){const pt=REV.pt||{hin:{},ab:{}};const inv=d=>Object.fromEntries(Object.entries(pt[d]||{}).map(([t,n])=>[n,t]));
+ const s=inv('hin')[slots[0]],e=inv('ab')[slots[slots.length-1]];return s&&e?{start:s,end:e}:null}
+function initReview(){
+ const seen=new Set(),events=[];
+ for(const r of S.draft.rows||[])for(const e of r.events||[]){const ev={code:r.code,week:e.week||r.week,day:e.day??r.day,start:hm(e.start),end:hm(e.end),building:e.building==='?'?'':e.building,kind:'',slots:e.slots||[]};
+  const k=JSON.stringify(ev);if(!seen.has(k)){seen.add(k);events.push(ev)}}
+ const codes=[...new Set((S.draft.rows||[]).map(r=>r.code))].sort();
+ REV={draft:S.draft,events,choice:{},extra:{},note:{},auto:{},include:Object.fromEntries(codes.map(c=>[c,true])),confirmed:false,pt:S.importInfo?.period_times||S.draft.period_times||{hin:{},ab:{}}};
+ (S.draft.issues||[]).forEach((x,i)=>{
+  if(issueKind(x)==='dup'){REV.choice[i]='ignore';REV.auto[i]='Doppelte Datei wird ignoriert'}
+  else if(x.auto&&x.auto.choice){REV.choice[i]=x.auto.choice;REV.auto[i]=x.auto.reason;if(x.auto.choice==='AB')REV.extra[i]={building:x.auto.building,start:x.auto.start,end:x.auto.end}}})}
+function issueText(x){const k=issueKind(x),who=x.code?`${x.code}, ${DAYL[x.day]??''}`:'',lbl=S.importInfo?.labels?.[x.source]||x.source||'';
+ const t=x.auto?.text||x.label;
+ return{dup:['Doppelte Datei',`„${lbl}“ wurde mehrfach hochgeladen und nur einmal eingelesen.`],
+  file:['Datei nicht lesbar',`„${lbl||'Datei'}“ hat kein bekanntes Untis-Layout oder ist beschädigt${x.error?' ('+x.error+')':''}.`],
+  dupday:['Tag doppelt vorhanden',`${(x.key||[]).join('-')}: Für diesen Tag gibt es Einträge aus mehreren Plänen.`],
+  building:['Gebäude unbekannt',`${who}, Stunde ${(x.slots||[]).join('–')}: Raum ohne B/C-Zuordnung.`],
+  week:[x.label,`${who}, Stunde ${(x.slots||[]).join('–')}: Wochenzuordnung im Plan nicht eindeutig.`],
+  duty:['Aufsicht / Vermerk',`${who}: „${t}“${x.auto?.reason?' – '+x.auto.reason:''}${x.detected_by?' (zusätzlich erkannt)':''}.`],
+  other:[x.label||x.type||'Hinweis',who]}[k]}
+const busMinutes=()=>(S.profile&&S.profile.bus_duty_minutes)||0;
+function options(x){const k=issueKind(x);
+ if(k==='dup')return[['ignore','Doppelte ignorieren']];
+ if(k==='file')return[['skip','Ohne diese Datei weiter'],['manual','Termine trage ich unten von Hand ein']];
+ if(k==='dupday')return[['manual','Termine unten korrigiert']];
+ if(k==='building')return[['B','Gebäude B'],['C','Gebäude C']];
+ if(k==='week'){const o=[];if(x.auto?.choice==='AB'||slotTimes(x.slots||[]))o.push(['AB','gilt jede Woche'],['A','nur Woche A'],['B','nur Woche B']);o.push(['none','kein Termin'],['manual','unten von Hand']);return o}
+ if(k==='duty'){const bm=busMinutes(),o=[['early','Frühaufsicht – Fahrzeit bleibt'],['bus',bm?`Busaufsicht – Rückfahrt ${bm} min später`:'Busaufsicht – Fahrzeit bleibt']];if(x.auto?.first_slot>1)o.push(['early_arrive','Frühaufsicht – Ankunft zur 1. Stunde']);o.push(['none','nicht fahrtrelevant']);return o}
+ return[['ok','geprüft'],['manual','unten von Hand']]}
+function decisionText(x,i){const c=REV.choice[i],e=REV.extra[i]||{},o=options(x).find(o=>o[0]===c);if(!o)return'';
+ let t=o[1];if(issueKind(x)==='week'&&['A','B','AB'].includes(c))t+=`, Gebäude ${e.building||'?'}`;
+ if(REV.auto[i]&&c===(x.auto?.choice??(issueKind(x)==='dup'?'ignore':null)))t+=' – automatisch: '+REV.auto[i];
+ return t+' (Sichtprüfung)'}
+function choose(x,i,c){REV.choice[i]=c;
+ if(issueKind(x)==='week'&&['A','B','AB'].includes(c)){const t=x.auto?.start?{start:x.auto.start,end:x.auto.end}:slotTimes(x.slots||[]);REV.extra[i]={building:(REV.extra[i]||{}).building||x.auto?.building||'B',...t}}
+ else REV.extra[i]={};renderReview()}
+/* overlapping appointments of one person on one day and week are merged: for the trip only presence counts */
+function mergeOverlaps(ev){
+ const single=[];for(const e of ev)for(const w of e.week)single.push({...e,week:w});
+ const groups={};for(const e of single)(groups[e.code+'|'+e.week+'|'+e.day]??=[]).push(e);
+ const out=[],merged=[];
+ for(const g of Object.values(groups)){g.sort((a,b)=>toMin(a.start)-toMin(b.start));let cur=null;
+  for(const e of g){if(cur&&toMin(e.start)<toMin(cur.end)){merged.push(`${e.code} ${e.week} ${DAYS[e.day]} ${cur.start}–${cur.end} / ${e.start}–${e.end}`);
+    if(toMin(e.end)>toMin(cur.end)){cur.end=e.end;if(!cur.kind||cur.kind==='early_duty')cur.kind=e.kind==='bus_duty'?'bus_duty':cur.kind}}
+   else{cur={...e};out.push(cur)}}}
+ return{events:out,merged}}
+function markFirstLast(ev,code,day,kind){
+ for(const w of['A','B']){const es=ev.filter(e=>e.code===code&&e.day===day&&e.week===w&&e.start&&e.end);if(!es.length)continue;
+  const t=kind==='early_duty'?es.reduce((a,b)=>toMin(b.start)<toMin(a.start)?b:a):es.reduce((a,b)=>toMin(b.end)>toMin(a.end)?b:a);
+  if(t.kind&&t.kind!==kind&&es.length===1){ /* only one appointment and both duties: split by one minute, times unchanged */
+   const mid=fromMin(toMin(t.start)+1),second={...t,start:mid};t.end=mid;
+   if(kind==='bus_duty'){second.kind='bus_duty'}else{second.kind=t.kind;t.kind='early_duty'}ev.push(second)}
+  else t.kind=kind}}
+function finalEvents(withInfo){
+ let ev=REV.events.map(e=>({...e}));
+ (REV.draft.issues||[]).forEach((x,i)=>{const c=REV.choice[i],k=issueKind(x),e=REV.extra[i]||{};
+  if(REV.include[x.code]===false)return;
+  if(k==='building'&&(c==='B'||c==='C'))for(const v of ev)if(v.code===x.code&&v.day===x.day&&JSON.stringify(v.slots)===JSON.stringify(x.slots)&&!v.building)v.building=c;
+  if(k==='week'&&['A','B','AB'].includes(c)&&e.start)ev.push({code:x.code,week:c,day:x.day,start:e.start,end:e.end,building:e.building||'B',kind:'',slots:x.slots||[]})});
+ ev=ev.filter(e=>REV.include[e.code]!==false);
+ const m=mergeOverlaps(ev);ev=m.events;
+ (REV.draft.issues||[]).forEach((x,i)=>{const c=REV.choice[i];if(REV.include[x.code]===false||issueKind(x)!=='duty')return;
+  if(c==='early')markFirstLast(ev,x.code,x.day,'early_duty');
+  if(c==='bus'){const bm=busMinutes();if(!bm)markFirstLast(ev,x.code,x.day,'bus_duty');
+   else for(const w of['A','B']){const es=ev.filter(e=>e.code===x.code&&e.day===x.day&&e.week===w&&e.start&&e.end);if(!es.length)continue;
+    const l=es.reduce((a,b)=>toMin(b.end)>toMin(a.end)?b:a);if(l.kind==='bus_duty')continue;ev.push({code:x.code,week:w,day:x.day,start:l.end,end:fromMin(toMin(l.end)+bm),building:l.building,kind:'bus_duty'})}}
+  if(c==='early_arrive'){const t=slotTimes([1]);for(const w of['A','B']){const es=ev.filter(e=>e.code===x.code&&e.day===x.day&&e.week===w);if(!es.length||!t)continue;
+   const f=es.reduce((a,b)=>toMin(b.start)<toMin(a.start)?b:a);if(toMin(t.start)<toMin(f.start))ev.push({code:x.code,week:w,day:x.day,start:t.start,end:f.start,building:f.building,kind:'early_duty'})}}});
+ const out=ev.map(e=>{const o={code:e.code,week:e.week,day:e.day,start:e.start,end:e.end,building:e.building};if(e.kind)o.kind=e.kind;return o});
+ return withInfo?{events:out,merged:m.merged}:out}
+function overview(){
+ const codes=Object.keys(REV.include).filter(c=>REV.include[c]),ev=finalEvents();
+ const cell=(c,d)=>['A','B'].map(w=>{const es=ev.filter(e=>e.code===c&&e.day===d&&e.week.includes(w)).sort((a,b)=>toMin(a.start)-toMin(b.start));
+  if(!es.length)return`<span class="w mute">${w} frei</span>`;const f=es[0],l=es[es.length-1];
+  return`<span class="w">${w} ${esc(f.start)}–${esc(l.end)} <span class="${f.building==='C'?'c':''}">${esc(f.building||'?')}</span>${f.kind==='early_duty'?' <span class="tag">Früh</span>':''}${l.kind==='bus_duty'?' <span class="tag">Bus</span>':''}</span>`}).join('');
+ return`<div class="scroll"><table class="pres stack"><thead><tr><th>Kürzel</th>${DAYL.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${codes.map(c=>`<tr><td><b>${esc(c)}</b></td>${[0,1,2,3,4].map(d=>`<td>${cell(c,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function issueCard(i){const iss=S.draft.issues,x=iss[i],[t,d]=issueText(x),c=REV.choice[i],e=REV.extra[i]||{};
+ return`<div class="issue ${c?'done':''}" data-iss="${i}"><h4>${esc(t)}</h4><div>${esc(d)}</div>
+  <div class="opts">${options(x).map(([k,l])=>`<button data-opt="${esc(k)}" aria-pressed="${c===k}">${esc(l)}</button>`).join('')}</div>
+  ${(issueKind(x)==='week'&&['A','B','AB'].includes(c))?`<div class="times">${esc((e.start||'')+'–'+(e.end||''))} <label>Gebäude <select data-x="building">${['B','C'].map(w=>`<option ${e.building===w?'selected':''}>${w}</option>`).join('')}</select></label></div>`:''}
+  </div>`}
+function renderReview(){
+ const el=$('#reviewBody');
+ if(!S.draft){el.innerHTML=S.data?'<div class="note ok">Die Daten sind bereits geprüft. Weiter mit der <a href="#konfiguration">Konfiguration</a>.</div>':'<p class="mute">Noch keine Stundenpläne hochgeladen. <a href="#daten">Zum Hochladen</a></p>';return}
+ if(!REV||REV.draft!==S.draft)initReview();
+ const iss=S.draft.issues||[],idx=iss.map((x,i)=>i).filter(i=>!iss[i].code||REV.include[iss[i].code]!==false);
+ const auto=idx.filter(i=>REV.auto[i]&&REV.choice[i]),manual=idx.filter(i=>!auto.includes(i)),open=idx.filter(i=>!REV.choice[i]).length;
+ const fin=finalEvents(true),pt=REV.pt,ptTxt=d=>Object.entries(pt[d]||{}).sort((a,b)=>a[1]-b[1]).map(([t,n])=>`${n}. ${t}`).join(' · ')||'–';
+ const early=fin.events.filter(e=>e.kind==='early_duty').length,bus=fin.events.filter(e=>e.kind==='bus_duty').length;
+ el.innerHTML=`<div class="kpis"><div><b>${Object.keys(REV.include).length}</b><small>Kürzel erkannt</small></div><div><b>${auto.length}</b><small>automatisch entschieden</small></div><div><b>${open}</b><small>Stellen noch offen</small></div><div><b>${early} / ${bus}</b><small>Tage mit Früh- / Busaufsicht</small></div></div>
+ <h3>Wer fährt mit?</h3><p class="mute">Nur ausdrücklich teilnehmende Lehrkräfte. Abgewählte Kürzel werden nicht übernommen.</p>
+ <div class="who">${Object.keys(REV.include).map(c=>`<label><input type="checkbox" data-inc="${esc(c)}" ${REV.include[c]?'checked':''} style="width:22px;height:22px"> ${esc(c)}</label>`).join('')}</div>
+ <h3>Zu klären (${manual.length})</h3>
+ ${manual.length?manual.map(issueCard).join(''):'<p class="mute">Nichts mehr zu klären.</p>'}
+ ${auto.length?`<details id="autoBox"><summary>Automatisch entschieden (${auto.length}) – bei Bedarf ändern</summary>
+ <p class="mute">Regeln: Vermerk vor der 1. Stunde = Frühaufsicht (Ankunft spätestens zur 1. Stunde) · Bus nach der letzten Stunde = Busaufsicht (Rückfahrt ${busMinutes()} min später, laut Schulprofil) · Vermerke im Laufe des Tages zählen nicht · ohne WA/WB = jede Woche.</p>
+ ${auto.map(issueCard).join('')}</details>`:''}
+ ${fin.merged.length?`<div class="note">${fin.merged.length} überlappende Termine derselben Person wurden zusammengefasst – für die Fahrt zählt nur die Anwesenheit.<details><summary>Welche?</summary><small>${fin.merged.map(esc).join('<br>')}</small></details></div>`:''}
+ <h3>Übersicht zum Abgleich mit den Originalplänen</h3>${overview()}
+ <small>Erster bis letzter Pflichttermin je Woche, Aufsichten eingerechnet · unterstrichen: C-Gebäude · Früh/Bus: Aufsicht</small>
+ <p class="mute">Erkanntes Stundenraster – Beginn: ${esc(ptTxt('hin'))} · Ende: ${esc(ptTxt('ab'))}</p>
+ <details><summary>Alle Termine im Detail bearbeiten (${REV.events.length})</summary>
+ <div class="scroll"><table class="ev"><thead><tr><th>Kürzel</th><th>Woche</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Gebäude</th><th>Art</th><th></th></tr></thead><tbody>
+ ${REV.events.map((e,i)=>`<tr data-i="${i}"><td><input type="text" data-f="code" value="${esc(e.code)}" maxlength="6"></td>
+ <td><select data-f="week">${['A','B','AB'].map(w=>`<option ${e.week===w?'selected':''}>${w}</option>`).join('')}</select></td>
+ <td><select data-f="day">${DAYS.map((d,j)=>`<option value="${j}" ${e.day===j?'selected':''}>${d}</option>`).join('')}</select></td>
+ <td><input type="time" data-f="start" value="${esc(e.start)}"></td><td><input type="time" data-f="end" value="${esc(e.end)}"></td>
+ <td><select data-f="building"><option value="" ${!e.building?'selected':''}>?</option><option ${e.building==='B'?'selected':''}>B</option><option ${e.building==='C'?'selected':''}>C</option></select></td>
+ <td><select data-f="kind"><option value="">Unterricht/Termin</option><option value="early_duty" ${e.kind==='early_duty'?'selected':''}>Frühaufsicht</option><option value="bus_duty" ${e.kind==='bus_duty'?'selected':''}>Busaufsicht</option></select></td>
+ <td><button data-del="${i}" aria-label="Termin entfernen">✕</button></td></tr>`).join('')}</tbody></table></div>
+ <div class="row"><button id="addEv">Termin hinzufügen</button></div></details>
+ <h3>Übernehmen</h3>
+ <label class="row"><input type="checkbox" id="revOk" ${REV.confirmed?'checked':''} style="width:24px;height:24px"> Ich habe die Übersicht mit den Originalplänen verglichen, auch Aufsichten.</label>
+ <div class="row"><button class="go" id="finalize">Übernehmen und weiter</button></div><div id="revMsg"></div>`;
+ el.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('change',()=>{REV.include[b.dataset.inc]=b.checked;renderReview()}));
+ el.querySelectorAll('.issue').forEach(box=>{const i=+box.dataset.iss,x=iss[i];
+  box.querySelectorAll('[data-opt]').forEach(b=>b.addEventListener('click',()=>{const open=$('#autoBox')?.open;choose(x,i,b.dataset.opt);if(open&&$('#autoBox'))$('#autoBox').open=true}));
+  box.querySelectorAll('[data-x]').forEach(inp=>inp.addEventListener('change',()=>{REV.extra[i]={...(REV.extra[i]||{}),[inp.dataset.x]:inp.value};renderReview()}))});
+ el.querySelectorAll('.ev [data-f]').forEach(inp=>inp.addEventListener('change',()=>{const e=REV.events[inp.closest('tr').dataset.i],f=inp.dataset.f;e[f]=f==='day'?Number(inp.value):f==='code'?inp.value.trim().toUpperCase():inp.value;if(f==='code'&&!(e.code in REV.include))REV.include[e.code]=true}));
+ el.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{REV.events.splice(+b.dataset.del,1);renderReview();el.querySelectorAll('details')[el.querySelectorAll('details').length-1].open=true}));
+ $('#addEv').addEventListener('click',()=>{const l=REV.events.at(-1)||{code:'',week:'AB',day:0};REV.events.push({code:l.code,week:l.week,day:l.day,start:'',end:'',building:'',kind:'',slots:[]});renderReview();el.querySelectorAll('details')[el.querySelectorAll('details').length-1].open=true});
+ $('#revOk').addEventListener('change',e=>{REV.confirmed=e.target.checked});
+ $('#finalize').addEventListener('click',async()=>{
+  const keep=idx,draft={...S.draft,rows:(S.draft.rows||[]).filter(r=>REV.include[r.code]!==false),issues:keep.map(i=>{const{auto,detected_by,...rest}=iss[i];return rest})};
+  const decisions={};keep.forEach((i,j)=>{const t=decisionText(iss[i],i);if(t)decisions[String(j)]=t});
+  const missing=keep.filter(i=>!REV.choice[i]).length;
+  if(missing){note($('#revMsg'),`Noch ${missing} Stelle(n) offen – bitte bei jeder eine Auswahl treffen.`,'bad');return}
+  const bad=finalEvents().filter(e=>!e.building||!e.start||!e.end);
+  if(bad.length){note($('#revMsg'),'Unvollständige Termine (Gebäude oder Zeit fehlt): '+bad.slice(0,5).map(e=>`${e.code} ${e.week} ${DAYS[e.day]} ${e.start||'?'}–${e.end||'?'}`).join('; ')+' – bitte unter „Alle Termine im Detail“ ergänzen.','bad');return}
+  const pt=REV.pt&&(Object.keys(REV.pt.hin||{}).length||Object.keys(REV.pt.ab||{}).length)?REV.pt:undefined;
+  try{const v=await run('Termine werden geprüft …','finalize',{draft,events:finalEvents(),decisions,confirmed:REV.confirmed===true,period_times:pt});
+   S.data=v.data;S.draft=null;REV=null;renderAll();note($('#loadMsg'),'Geprüfte Daten übernommen.','ok');go('konfiguration')}
+  catch(e){errBox($('#revMsg'),e)}})}
+
+/* ---------- 3 Konfiguration ---------- */
+let vTimer;
+function cfgState(c){const cap=(S.data.driver_capacities||{})[c]??4,p=(S.data.driver_preferences||{})[c]||{};
+ return{cap,can:p.can_drive??true,target:p.target??2,fixed:p.fixed||[],excluded:p.excluded||[]}}
+function setCfg(c,patch){
+ const st={...cfgState(c),...patch};S.data.driver_capacities={...(S.data.driver_capacities||{})};S.data.driver_preferences={...(S.data.driver_preferences||{})};
+ if(st.cap===4)delete S.data.driver_capacities[c];else S.data.driver_capacities[c]=st.cap;
+ const p={};if(!st.can)p.can_drive=false;if(st.target!==2)p.target=st.target;if(st.fixed.length)p.fixed=[...st.fixed].sort();if(st.excluded.length)p.excluded=[...st.excluded].sort();
+ if(Object.keys(p).length)S.data.driver_preferences[c]=p;else delete S.data.driver_preferences[c];
+ for(const k of['driver_capacities','driver_preferences'])if(!Object.keys(S.data[k]).length)delete S.data[k];
+ S.cfgOk=false;invalidate();renderCfg();validateSoon()}
+function validateSoon(){clearTimeout(vTimer);vTimer=setTimeout(async()=>{const el=$('#cfgVal');if(!el)return;
+ try{await py('validate',{data:S.data});S.cfgOk=true;el.innerHTML='<span class="tag ok">Von der Engine als gültig erkannt</span>'}
+ catch(e){S.cfgOk=false;el.innerHTML='<span class="tag bad">Ungültig</span> <span class="err">'+esc(e.message)+'</span>'}
+ const b=$('#solve');if(b)b.disabled=!(S.cfgOk&&$('#cfgConfirm').checked)},250)}
+function renderCfg(){
+ const el=$('#cfgBody');if(!S.data){el.innerHTML='<p class="mute">Zuerst geprüfte Daten laden.</p>';return}
+ const cs=codes(),pt=S.data.period_times||{hin:{},ab:{}};
+ const present=c=>new Set(S.data.rows.filter(r=>r.code===c).map(r=>r.day));
+ const times=f=>[...new Set(S.data.rows.map(r=>hm(r[f])))].sort();
+ el.innerHTML=`<p>Standard: 4 Plätze inklusive Fahrer, 2 Fahrtage je Woche. Feste und gesperrte Tage sind harte Regeln, das Ziel ist weich. Tage ohne Anwesenheit sind ausgegraut.</p>
+ <div class="scroll"><table class="cfg stack"><thead><tr><th>Kürzel</th><th>Plätze im Auto</th><th>Kann fahren</th><th>Fahrtage/Woche</th><th>Tage: fest / nie</th></tr></thead><tbody>
+ ${cs.map(c=>{const st=cfgState(c),pr=present(c);return`<tr data-c="${esc(c)}"><td><b>${esc(c)}</b></td>
+ <td><select data-k="cap" aria-label="Plätze ${esc(c)}">${[3,4,5].map(n=>`<option value="${n}" ${st.cap===n?'selected':''}>${n}${n===4?' (Standard)':''}</option>`).join('')}</select></td>
+ <td><input type="checkbox" data-k="can" ${st.can?'checked':''} style="width:24px;height:24px" aria-label="${esc(c)} kann fahren"></td>
+ <td><select data-k="target" ${st.can?'':'disabled'} aria-label="Ziel ${esc(c)}">${[1,2,3].map(n=>`<option ${st.target===n?'selected':''}>${n}</option>`).join('')}</select></td>
+ <td><div class="days">${DAYS.map((d,i)=>{const s=st.fixed.includes(i)?'fest':st.excluded.includes(i)?'nie':'';return`<button data-day="${i}" data-s="${s}" ${pr.has(i)||s?'':'disabled'} title="${DAYL[i]}: ${s||'offen'}">${d}${s?' '+s:''}</button>`}).join('')}</div></td></tr>`}).join('')}
+ </tbody></table></div>
+ <h3>Bestätigte Stundenzuordnung</h3><p class="mute">Für Änderungen per Stunde und für die Zeilenbeschriftung im PDF. Leere Felder: Uhrzeit ohne Stundennummer.</p>
+ <div class="row pt">${['hin','ab'].map(dir=>`<div><b>${dir==='hin'?'Hinfahrt (Beginn)':'Rückfahrt (Ende)'}</b><div class="row">${times(dir==='hin'?'start':'end').map(t=>`<label>${t} <input type="number" min="0" max="15" data-pt="${dir}" data-t="${t}" value="${esc(pt[dir]?.[t]??'')}" aria-label="Stunde für ${t}"></label>`).join('')}</div></div>`).join('')}</div>
+ <h3>Berechnung</h3>
+ <div class="row"><label>Profil <select id="profile">${Object.entries(PROFILE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="chPrio" checked style="width:24px;height:24px"> Wer an einem Tag oft das Gebäude wechselt, fährt bevorzugt selbst (direkt nach dem Fahrtag-Ziel; kann mehr gemischte Hin-Mitfahrer bedeuten)</label>
+ <label>Zeitbudget <select id="tlimit">${[15,30,60,120].map(n=>`<option value="${n}" ${n===30?'selected':''}>${n} s</option>`).join('')}</select></label></div>
+ <div id="cfgVal"></div>
+ <label class="row"><input type="checkbox" id="cfgConfirm" style="width:24px;height:24px"> Kapazitäten und Fahrerwünsche sind mit allen Beteiligten abgestimmt.</label>
+ <div class="row"><button class="go" id="solve" disabled>Fahrplan berechnen</button></div><div id="solveMsg"></div>`;
+ el.querySelectorAll('tr[data-c]').forEach(tr=>{const c=tr.dataset.c;
+  tr.querySelector('[data-k=cap]').addEventListener('change',e=>setCfg(c,{cap:+e.target.value}));
+  tr.querySelector('[data-k=can]').addEventListener('change',e=>{const can=e.target.checked;setCfg(c,can?{can}:{can,fixed:[],target:2})});
+  tr.querySelector('[data-k=target]').addEventListener('change',e=>setCfg(c,{target:+e.target.value}));
+  tr.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>{const d=+b.dataset.day,st=cfgState(c),nx={'':'fest',fest:'nie',nie:''}[b.dataset.s];
+   setCfg(c,{fixed:st.fixed.filter(x=>x!==d).concat(nx==='fest'?[d]:[]),excluded:st.excluded.filter(x=>x!==d).concat(nx==='nie'?[d]:[])})}))});
+ el.querySelectorAll('[data-pt]').forEach(i=>i.addEventListener('change',()=>{const p=deep(S.data.period_times||{hin:{},ab:{}});p[i.dataset.pt]=p[i.dataset.pt]||{};
+  if(i.value==='')delete p[i.dataset.pt][i.dataset.t];else p[i.dataset.pt][i.dataset.t]=+i.value;S.data.period_times=p;invalidate()}));
+ $('#cfgConfirm').addEventListener('change',e=>{$('#solve').disabled=!(S.cfgOk&&e.target.checked)});
+ $('#solve').addEventListener('click',solve);validateSoon()}
+async function solve(){
+ const msg=$('#solveMsg');msg.innerHTML='<div class="note">Exakter Solver läuft (bis zum gewählten Zeitbudget) …</div>';
+ try{const v=await run('Solver läuft …','solve',{data:S.data,profile:$('#profile').value,time_limit:+$('#tlimit').value,changes_priority:$('#chPrio').checked});
+  if(v.infeasible){msg.innerHTML=`<div class="note bad"><b>Keine zulässige Lösung.</b> Harte Regeln werden nicht gelockert. <span class="err">${esc(v.error)}</span>${diagHtml(v.diagnosis)}</div>`;return}
+  S.base={...v,data:S.data};S.current=null;S.confirmed=v.result.status==='optimal';S.records=S.records||[];msg.innerHTML='';renderPlan();renderChanges();go('fahrplan')}
+ catch(e){errBox(msg,e)}}
+
+/* ---------- 4 Fahrplan ---------- */
+const active=()=>S.show==='current'&&S.current?S.current:S.base;
+function member(m,dir){let s=esc(m.code);if(m.c)s=`<span class="u">${s}</span>`;if(m.driver)s=`<b>${s}</b>`;if(m.duty)s+=dir==='hin'?' (Frühaufsicht)':' (Bus)';return s}
+function gridHtml(view,dir){
+ const cars=view.filter(c=>c.direction===dir&&(S.week==='AB'||c.week===S.week));
+ const times=[...new Map(cars.map(c=>[c.minutes,c])).values()].sort((a,b)=>a.minutes-b.minutes);
+ let h=`<div class="grid"><div class="h e"></div>${DAYL.map(d=>`<div class="h">${d}</div>`).join('')}`;
+ for(const t of times){h+=`<div class="t">${t.period!=null?esc(t.period)+'. '+(dir==='hin'?'Hin':'Ab')+'<br><small>'+esc(t.time)+'</small>':esc(t.time)+' Uhr'}</div>`;
+  for(let d=0;d<5;d++){const here=cars.filter(c=>c.day===d&&c.minutes===t.minutes),by=new Map();
+   for(const c of here){if(!by.has(c.car))by.set(c.car,{});by.get(c.car)[c.week]=c}
+   h+='<div>'+[...by.entries()].sort((a,b)=>a[0]-b[0]).map(([n,w])=>{
+    const sig=c=>c&&JSON.stringify(c.members);
+    if(w.A&&w.B&&sig(w.A)===sig(w.B))return`<p class="car ${w.A.blue?'blue':''}"><span class="n">Auto ${n}:</span> ${w.A.members.map(m=>member(m,dir)).join(', ')}</p>`;
+    return['A','B'].filter(k=>w[k]).map(k=>`<p class="car ${w[k].blue?'blue':''}"><span class="n">Auto ${n}${S.week==='AB'?' ('+k+')':''}:</span> ${w[k].members.map(m=>member(m,dir)).join(', ')}</p>`).join('')}).join('')+'</div>'}}
+ return h+'</div>'}
+function diagHtml(d){if(!d||!d.issues?.length)return'';
+ const L={no_driver:'Kein zeitgleicher Fahrer',target_deviation:'Abweichung vom Fahrtagziel',solo:'Alleinfahrt',mixed_building:'Gemischte Gebäude bei Hinfahrt'};
+ const P={no_eligible_time_match:'nachgewiesen: kein zeitgleicher Fahrer',no_time_matched_passenger:'nachgewiesen: kein zeitgleicher Mitfahrer',not_established:'Ursache nicht nachgewiesen'};
+ const who=i=>i.person?i.person.join('-'):i.driver?i.driver.join('-'):i.code?i.code+'-'+i.week:'';
+ return`<h3>Diagnose (${d.issues.length})</h3><table class="stack"><thead><tr><th>Art</th><th>Betrifft</th><th>Details</th><th>Nachweis</th></tr></thead><tbody>${d.issues.map(i=>`<tr><td>${esc(L[i.kind]||i.kind)}</td><td>${esc(who(i))}${i.direction?' · '+esc(i.direction):''}</td><td>${i.kind==='target_deviation'?esc(i.actual+' statt '+i.target):i.passengers?esc(i.passengers.map(p=>p[0]).join(', ')):''}</td><td>${esc(P[i.proof]||i.proof)}</td></tr>`).join('')}</tbody></table>`}
+function renderPlan(){
+ const el=$('#planBody'),a=active();
+ if(!a){el.innerHTML='<p class="mute">Noch keine Berechnung.</p>';$('#planTitle').textContent='Fahrplan';return}
+ const r=a.result,optimal=r.status==='optimal',m=a.metrics||{};
+ $('#planTitle').textContent=S.show==='current'&&S.current?'Geänderter Fahrplan':'Fahrplan';
+ const ft=a.audit.fahrtage||{},cs=codes();
+ el.innerHTML=`
+ <div class="row"><span class="tag ${a.audit.ok?'ok':'bad'}">Audit ${a.audit.ok?'bestanden':'fehlgeschlagen'}</span>
+ <span class="tag ${optimal?'ok':'warn'}">${optimal?'Optimal':'Nur zulässig'} · ${esc(r.proven_stages)} Stufen bewiesen</span>
+ <span class="tag">Profil: ${esc(PROFILE[r.profile]||r.profile)}</span>${r.repair_scope?`<span class="tag">Reparatur: ${esc(r.repair_scope)}</span>`:''}</div>
+ ${S.current?`<div class="row"><span>Ansicht:</span><span class="seg"><button data-show="base" aria-pressed="${S.show!=='current'}">Original</button><button data-show="current" aria-pressed="${S.show==='current'}">Mit Änderungen</button></span></div>`:''}
+ ${optimal?'':'<div class="note">Das Zeitbudget reichte nicht für den vollständigen Optimalitätsnachweis. Die Lösung ist auditiert und zulässig; der Export erfordert deine ausdrückliche Bestätigung.</div>'}
+ <div class="kpis">${METRIC_ORDER.map(k=>`<div><b>${esc(k==='negative_building_changes'?-m[k]:m[k])}</b><small>${METRIC[k]}</small></div>`).join('')}</div>
+ <div class="row"><span>Woche:</span><span class="seg">${[['AB','A + B'],['A','A'],['B','B']].map(([k,l])=>`<button data-week="${k}" aria-pressed="${S.week===k}">${l}</button>`).join('')}</span></div>
+ <h3>Hinfahrten</h3>${gridHtml(a.view,'hin')}
+ <h3>Rückfahrten</h3>${gridHtml(a.view,'ab')}
+ <small>Fett: Fahrer · Unterstrichen: C-Gebäude · (A)/(B): nur diese Woche · ohne Marker: beide Wochen · Blau: Frühaufsicht (Hin) / Busaufsicht (Ab)</small>
+ <h3>Fahrtage je Kürzel</h3><div class="scroll"><table class="stack"><thead><tr><th>Kürzel</th><th>A</th><th>B</th><th>Summe</th><th>Ziel</th></tr></thead><tbody>${cs.map(c=>{const A=ft[c+'-A']||0,B=ft[c+'-B']||0,p=(a.data.driver_preferences||{})[c]||{},t=p.can_drive===false?0:(p.target??2);return`<tr><td><b>${esc(c)}</b></td><td>${A}</td><td>${B}</td><td>${A+B}</td><td>${t}/Woche</td></tr>`}).join('')}</tbody></table></div>
+ ${diagHtml(a.diagnosis)}
+ <div id="verifyOut"></div><div id="variantsOut"></div>
+ <h3>Weiter</h3>
+ <div class="row"><button id="vBtn">Varianten vergleichen</button><button id="gBtn">Konflikte global prüfen (bis 60 s)</button></div>
+ ${optimal?'':`<label class="row"><input type="checkbox" id="feasOk" ${S.confirmed?'checked':''} style="width:24px;height:24px"> Ich gebe diese nicht vollständig optimale, auditierte Lösung zur Verwendung frei.</label>`}
+ <div class="row"><button class="go" id="pdfBtn" ${a.audit.ok&&(optimal||S.confirmed)?'':'disabled'}>PDF exportieren</button><button id="projBtn">Projekt speichern</button></div><div id="planMsg"></div>`;
+ el.querySelectorAll('[data-week]').forEach(b=>b.addEventListener('click',()=>{S.week=b.dataset.week;renderPlan()}));
+ el.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{S.show=b.dataset.show;renderPlan()}));
+ $('#feasOk')?.addEventListener('change',e=>{S.confirmed=e.target.checked;$('#pdfBtn').disabled=!(a.audit.ok&&S.confirmed)});
+ $('#projBtn').addEventListener('click',()=>$('#saveProject').click());
+ $('#pdfBtn').addEventListener('click',async()=>{try{const v=await run('PDF wird erzeugt und auditiert …','export',{data:a.data,result:a.result});
+  const bin=Uint8Array.from(atob(v.pdf),ch=>ch.charCodeAt(0));await save(S.current&&S.show==='current'?'fahrplan-geaendert.pdf':'fahrplan.pdf',new Blob([bin],{type:'application/pdf'}),$('#planMsg'))}catch(e){errBox($('#planMsg'),e)}});
+ $('#gBtn').addEventListener('click',async()=>{const o=$('#verifyOut');o.innerHTML='<div class="note">Gegenproben laufen …</div>';
+  try{const v=await run('Globale Konfliktprüfung …','verify',{data:a.data,result:a.result,budget:60});
+   const C={vermeidbar:'ok',zielkonflikt:'warn',unvermeidbar:'bad',ungeklaert:''};
+   o.innerHTML=`<h3>Globale Konfliktprüfung</h3>${v.conflicts.length?`<table class="stack"><thead><tr><th>Art</th><th>Betrifft</th><th>Klassifikation</th></tr></thead><tbody>${v.conflicts.map(i=>`<tr><td>${esc(i.kind)}</td><td>${esc((i.driver||i.person||[i.code,i.week]).join('-'))}${i.direction?' · '+esc(i.direction):''}</td><td><span class="tag ${C[i.classification]}">${esc(i.classification)}</span></td></tr>`).join('')}</tbody></table><small>Aussagen gelten je Konflikt, nicht für alle Fahrten. „ungeklaert“ heißt: kein Nachweis im Zeitbudget.</small>`:'<p>Keine Konflikte.</p>'}`}catch(e){errBox(o,e)}});
+ $('#vBtn').addEventListener('click',async()=>{const o=$('#variantsOut');o.innerHTML='<div class="note">Drei Profile werden berechnet (je eigenes Zeitbudget) …</div>';
+  try{const v=await run('Varianten werden berechnet …','variants',{data:a.data});
+   o.innerHTML=`<h3>Varianten</h3><div class="scroll"><table><thead><tr><th>Profil(e)</th>${METRIC_ORDER.map(k=>`<th>${METRIC[k]}</th>`).join('')}<th>Status</th><th></th></tr></thead><tbody>${v.variants.map((x,i)=>`<tr><td>${x.profiles.map(p=>esc(PROFILE[p])).join('<br>')}</td>${METRIC_ORDER.map(k=>`<td>${esc(k==='negative_building_changes'?-x.metrics[k]:x.metrics[k])}</td>`).join('')}<td>${esc(x.result.status)}</td><td><button data-v="${i}">Übernehmen</button></td></tr>`).join('')}</tbody></table></div>${v.failures.length?`<div class="note bad">Nicht berechnet: ${esc(v.failures.map(f=>f.profile+': '+f.error).join('; '))}</div>`:''}<small>Absolute Kennzahlen. Gemischte Mitfahrer sind nicht gleich gemischte Autos.</small>`;
+   o.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',async()=>{const x=v.variants[+b.dataset.v];
+    const insp=await run('Variante wird auditiert …','inspect',{data:a.data,result:x.result});
+    S.base={result:x.result,audit:insp.audit,view:x.view,metrics:x.metrics,diagnosis:x.diagnosis,data:a.data};S.current=null;S.show='current';S.confirmed=x.result.status==='optimal';renderPlan();renderChanges()}))}catch(e){errBox(o,e)}});
+}
+
+/* ---------- 5 Änderungen ---------- */
+const DUR={permanent:'Dauerhaft (diese Woche A bzw. B)',both:'Dauerhaft (A und B)',once:'Einmalig (Kalenderwoche)'};
+function recText(r){const e=r.edit,p=[];if('hin'in e)p.push(e.hin==='0'?'Tag entfällt':'Hin '+e.hin+'. Std.');if('ab'in e&&e.ab!=='0')p.push('Ab '+e.ab+'. Std.');if('early'in e)p.push('Frühaufsicht '+(e.early?'ja':'nein'));if('bus'in e)p.push('Busaufsicht '+(e.bus?'ja':'nein'));return p.join(', ')}
+function mondays(){const out=[],d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));for(let i=0;i<12;i++){const x=new Date(d);x.setDate(d.getDate()+7*i);out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'))}return out}
+function renderChanges(){
+ const el=$('#chgBody');if(!S.base){el.innerHTML='<p class="mute">Zuerst einen auditierten Ausgangsplan berechnen.</p>';return}
+ const D=S.base.data,pt=D.period_times||{},cs=codes(),ms=mondays();
+ const opts=dir=>Object.entries(pt[dir]||{}).sort((a,b)=>a[1]-b[1]).map(([t,n])=>`<option value="${n}">${n}. Stunde (${esc(t)})</option>`).join('');
+ const noPt=!Object.keys(pt.hin||{}).length||!Object.keys(pt.ab||{}).length;
+ el.innerHTML=`<p>Jede Änderung wird von der Engine geprüft und als Eintrag ins Journal übernommen. Originaldaten und Originalplan bleiben unverändert; berechnet wird immer vom Original aus.</p>
+ ${noPt?'<div class="note">Für Stundenänderungen zuerst unter <a href="#konfiguration">Konfiguration</a> die Stundenzuordnung bestätigen.</div>':''}
+ <div class="form">
+  <label>Kürzel<select id="cCode">${cs.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>
+  <label>Woche<select id="cWeek"><option>A</option><option>B</option></select></label>
+  <label>Tag<select id="cDay">${DAYL.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label>
+  <label>Hinfahrt zur<select id="cHin"><option value="">unverändert</option>${opts('hin')}<option value="0">Tag entfällt (0)</option></select></label>
+  <label>Rückfahrt nach<select id="cAb"><option value="">unverändert</option>${opts('ab')}<option value="0">Tag entfällt (0)</option></select></label>
+  <label>Frühaufsicht<select id="cEarly"><option value="">unverändert</option><option value="1">ja</option><option value="0">nein</option></select></label>
+  <label>Busaufsicht<select id="cBus"><option value="">unverändert</option><option value="1">ja</option><option value="0">nein</option></select></label>
+  <label>Priorität<select id="cPrio"><option value="fixed">Fest (verbindlich)</option><option value="flexible">Flexibel (Wunsch)</option></select></label>
+  <label>Gültigkeit<select id="cDur">${Object.entries(DUR).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <label id="cDateL" hidden>Montag der Woche<select id="cDate">${ms.map(m=>`<option>${m}</option>`).join('')}</select></label>
+ </div>
+ <div id="cNow" class="mute"></div>
+ <div class="row"><button class="go" id="cAdd">Prüfen und ins Journal</button></div><div id="cMsg"></div>
+ <h3>Journal (${S.records.length})</h3>
+ ${S.records.length?`<table class="stack"><thead><tr><th>Tag</th><th>Änderung</th><th>Priorität</th><th>Gültigkeit</th><th></th></tr></thead><tbody>${S.records.map((r,i)=>{const[c,w,d]=r.key.split('-');return`<tr><td><b>${esc(c)}</b> ${esc(w)} · ${DAYL[+d]}</td><td>${esc(recText(r))}</td><td>${r.priority==='fixed'?'fest':'flexibel'}</td><td>${esc(DUR[r.duration])}${r.date?' ab '+esc(r.date):''}</td><td><button data-rm="${i}" aria-label="Eintrag entfernen">Entfernen</button></td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Noch keine Einträge.</p>'}
+ <div class="row"><label>Journal laden <input type="file" id="jLoad" accept=".json"></label><button id="jSave" ${S.records.length?'':'disabled'}>Journal speichern</button></div>
+ <h3>Anwenden</h3>
+ <div class="form"><label>Planungswoche (für einmalige Einträge)<select id="pMon"><option value="">keine – nur dauerhafte</option>${ms.map(m=>`<option>${m}</option>`).join('')}</select></label>
+ <label>Diese Woche ist<select id="pWeek"><option value="">–</option><option>A</option><option>B</option></select></label></div>
+ <div class="row"><button class="go" id="pRun" ${S.records.length?'':'disabled'}>Änderungen anwenden und neu auditieren</button></div><div id="pMsg"></div>`;
+ const upd=()=>{const rr=D.rows.find(x=>x.code===$('#cCode').value&&x.week===$('#cWeek').value&&x.day===+$('#cDay').value);
+  $('#cNow').textContent=rr?`Aktuell: ${hm(rr.start)}–${hm(rr.end)}, Gebäude ${rr.building}${rr.early_duty?', Frühaufsicht':''}${rr.bus_duty?', Busaufsicht':''}`:'An diesem Tag nicht anwesend – Änderungen sind nur an Anwesenheitstagen möglich.';
+  $('#cDateL').hidden=$('#cDur').value!=='once'};
+ ['#cCode','#cWeek','#cDay','#cDur'].forEach(s=>$(s).addEventListener('change',upd));upd();
+ $('#cAdd').addEventListener('click',async()=>{
+  const edit={};if($('#cHin').value)edit.hin=$('#cHin').value;if($('#cAb').value)edit.ab=$('#cAb').value;
+  if($('#cHin').value==='0'||$('#cAb').value==='0'){edit.hin='0';edit.ab='0'}
+  if($('#cEarly').value)edit.early=$('#cEarly').value==='1';if($('#cBus').value)edit.bus=$('#cBus').value==='1';
+  if(!Object.keys(edit).length){note($('#cMsg'),'Keine Änderung gewählt.','bad');return}
+  const rec={key:`${$('#cCode').value}-${$('#cWeek').value}-${$('#cDay').value}`,edit,priority:$('#cPrio').value,duration:$('#cDur').value};
+  if(rec.duration==='once')rec.date=$('#cDate').value;
+  try{const sel=await py('select',{records:[rec],monday:rec.date||null,week:rec.date?$('#cWeek').value:null});
+   for(const[k,e]of Object.entries({...sel.fixed,...sel.flexible}))await py('check_edit',{data:D,key:k,edit:e});
+   S.records=[...S.records,rec];renderChanges();note($('#cMsg'),'Eintrag geprüft und übernommen.','ok')}catch(e){errBox($('#cMsg'),e)}});
+ el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{S.records=S.records.filter((_,i)=>i!==+b.dataset.rm);S.current=null;S.show='current';renderChanges();renderPlan()}));
+ $('#jSave').addEventListener('click',async()=>{try{const v=await py('journal_save',{records:S.records});await save('aenderungsjournal.json',v.text,$('#cMsg'))}catch(e){errBox($('#cMsg'),e)}});
+ $('#jLoad').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=await py('journal_load',{text:await f.text()});S.records=v.records;renderChanges();note($('#cMsg'),'Journal geladen: '+v.records.length+' Einträge.','ok')}catch(err){errBox($('#cMsg'),err)}});
+ $('#pRun').addEventListener('click',async()=>{const msg=$('#pMsg');msg.innerHTML='<div class="note">Reparatur-Solver und Wunschsuche laufen …</div>';
+  const monday=$('#pMon').value||null,week=$('#pWeek').value||null;
+  try{const v=await run('Änderungen werden eingeplant …','plan',{data:D,result:S.base.result,records:S.records,monday,week,time_limit:30});
+   S.current={...v,data:v.data};S.show='current';S.confirmed=false;const w=v.result.wish_report;
+   msg.innerHTML=`<div class="note ok"><b>Geänderter Plan auditiert.</b> ${esc(v.result.changed_assignments??0)} geänderte Zuordnungen · Reparatur: ${esc(v.result.repair_scope)}${monday?' · Kalenderwoche ab '+esc(monday)+' ('+esc(week)+')':''}</div>
+   ${w?`<p>Flexible Wünsche: ${w.accepted.length} erfüllt${Object.keys(w.not_accepted).length?', nicht erfüllt: '+esc(Object.entries(w.not_accepted).map(([k,r])=>k+' ('+r+')').join('; ')):''}. ${w.maximum_proven?'Alle Wünsche erfüllt.':'Keine Aussage über globale Wunschoptimalität.'}</p>`:''}
+   <p><a href="#fahrplan">Geänderten Plan ansehen</a></p>`;renderPlan()}catch(e){errBox(msg,e)}})}
+
+function renderAll(){renderSummary();renderReview();renderCfg();renderPlan();renderChanges()}
+
+/* ---------- boot ---------- */
+function bootEngine(){py('boot').then(v=>{
+ const i=v.integrity;S.example=v.example;booted=true;S.engineVersion=i.version;S.defaultProfile=v.profile;S.profile=S.profile||loadStoredProfile()||deep(v.profile);if(S.profile.bus_duty_minutes==null&&S.profile.name===v.profile.name){S.profile.bus_duty_minutes=v.profile.bus_duty_minutes;storeProfile()}renderProfile(false);
+ $('#engine').innerHTML=`<b>Engine V${esc(i.version)} bereit</b> · ${i.ok?'Prüfsummen aller '+i.files.length+' Engine-Dateien geprüft'+(i.changed&&i.changed.length?' (Basis V'+esc(i.base)+', freigegebene Änderung: '+esc(i.changed.join(', '))+')':' – identisch mit dem Original'):'<span style="background:#fff;color:#b3261e;padding:0 4px">Prüfsummen weichen ab – keine Freigabe</span>'}<div id="busy" aria-live="polite" style="font-weight:600;min-height:1.4em"></div><small style="color:#fff">geladen aus: ${esc(v.source==='CDN'?'CDN (Ersatzquelle)':'Artefakt')} · Python ${esc(v.versions.python)} · SciPy ${esc(v.versions.scipy)} · ReportLab ${esc(v.versions.reportlab)}</small>`;
+ if(!i.ok){document.querySelectorAll('button.go').forEach(b=>b.disabled=true)}
+}).catch(e=>{booted=false;clearInterval(dog);$('#engine').innerHTML='<b>Engine konnte nicht starten.</b> <small style="color:#fff">'+esc(e.message)+(lastDiag?' · '+esc(lastDiag):'')+'</small> <button id="reboot" style="min-height:36px">Neu starten</button>';$('#reboot').addEventListener('click',restartWorker)})}
+startWorker();renderAll();
+}
+</script>
+</body>
+</html>

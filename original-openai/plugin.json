@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "fahrplan-optimierer",
+  "version": "1.5.5",
+  "description": "Untis-Stundenpläne auslesen und Fahrgemeinschaften für A- und B-Wochen planen und prüfen.",
+  "author": {
+    "name": "Fahrplan-Projekt"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Fahrplan-Optimierer",
+        "shortDescription": "Fahrgemeinschaften planen",
+        "longDescription": "Liest Untis-PDFs aus, optimiert Fahrdienste mit festen Regeln und erstellt geprüfte Fahrpläne.",
+        "developerName": "Fahrplan-Projekt",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Erstelle einen geprüften Fahrplan aus meinen Untis-Stundenplänen."
+      }
+    }
+  }
+}

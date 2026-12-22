@@ -1,0 +1,236 @@
+[
+  {
+    "path": ".codex-plugin/plugin.json",
+    "size_bytes": 744,
+    "fnv1a32": 3669582436,
+    "sha256": "f2532f8184b241aedc7d4778fedb0fc6a1d34fbf3af6838ab1347b6a48d50d0f"
+  },
+  {
+    "path": "plugin.json",
+    "size_bytes": 840,
+    "fnv1a32": 667729587,
+    "sha256": "32346278b7e55a815da30641038d714dfcf0f1f5f75c30fac8b0c185fb05129c"
+  },
+  {
+    "path": "skills/fahrplan/SKILL.md",
+    "size_bytes": 17493,
+    "fnv1a32": 1642163183,
+    "sha256": "1b8435ae2a13466a8aaa5682a24a26ad080f61ce491444ad7d00f6327df02d17"
+  },
+  {
+    "path": "skills/fahrplan/scripts/FORMULA.md",
+    "size_bytes": 634,
+    "fnv1a32": 2392615349,
+    "sha256": "73f9aa08da666d83d053f2f2fbb84dd2eafc87568043377e4c612c579d6a7d2f"
+  },
+  {
+    "path": "skills/fahrplan/scripts/PHASE2.md",
+    "size_bytes": 487,
+    "fnv1a32": 3045006895,
+    "sha256": "ca9f8fb0bf06881484561be66f254c100fd4c214864cd44aa57e563656b2d0ad"
+  },
+  {
+    "path": "skills/fahrplan/scripts/audit_engine.py",
+    "size_bytes": 4442,
+    "fnv1a32": 298999271,
+    "sha256": "52c30668a308ca108b6adfd89ac17bb80c8d6b19f319f5829bb0814fd3d01f14"
+  },
+  {
+    "path": "skills/fahrplan/scripts/bench_formula.py",
+    "size_bytes": 1513,
+    "fnv1a32": 339711458,
+    "sha256": "88845d430d24728b1670add6c591048d6fde924946c6696e63c97a893336c81f"
+  },
+  {
+    "path": "skills/fahrplan/scripts/change_store.py",
+    "size_bytes": 3827,
+    "fnv1a32": 1928348692,
+    "sha256": "0c62ee5a5c65f04bc1adaf06fc8810cc0ae56dc46b23b134e266d70e06a9aca4"
+  },
+  {
+    "path": "skills/fahrplan/scripts/changes.py",
+    "size_bytes": 3859,
+    "fnv1a32": 3632934245,
+    "sha256": "dc62bb3a0ea0180e7af490a4e8bcea84d97eaa2dae94f654feb75318ce4088a6"
+  },
+  {
+    "path": "skills/fahrplan/scripts/conflicts.py",
+    "size_bytes": 1881,
+    "fnv1a32": 1112586270,
+    "sha256": "3c2fd958f2611b1ec09dd8494d7387c5b064fd7a106bc81719aed377fc48d832"
+  },
+  {
+    "path": "skills/fahrplan/scripts/duties.py",
+    "size_bytes": 285,
+    "fnv1a32": 3879665881,
+    "sha256": "058361d1e3a4634d90694f9af9dc8c26a7be2e7c9eae5717a8bce989d7bb125f"
+  },
+  {
+    "path": "skills/fahrplan/scripts/engine.py",
+    "size_bytes": 12808,
+    "fnv1a32": 2758274553,
+    "sha256": "0f7d9cb1ce627ac17909197e1f5d56a7780d0703193c4f9017de00241a5e9d46"
+  },
+  {
+    "path": "skills/fahrplan/scripts/export_pdf.py",
+    "size_bytes": 4281,
+    "fnv1a32": 649734104,
+    "sha256": "9caaa0c413c8f50350c0895907a722d83f7780090d4bd0aa6341d83dd8f30e81"
+  },
+  {
+    "path": "skills/fahrplan/scripts/global_conflicts.py",
+    "size_bytes": 1405,
+    "fnv1a32": 2406710743,
+    "sha256": "ff8a89b86cc234cdf0ec1f1d05634f15dba47c03ded904ae415ea2a9f9057413"
+  },
+  {
+    "path": "skills/fahrplan/scripts/intake.py",
+    "size_bytes": 1786,
+    "fnv1a32": 2675914743,
+    "sha256": "f33c8a610c4ad683a3e4533aed388b86bb245e7c637d94688f257fd273298a23"
+  },
+  {
+    "path": "skills/fahrplan/scripts/oracle.py",
+    "size_bytes": 1930,
+    "fnv1a32": 2258464006,
+    "sha256": "40d44799f871df55b55088c5236db0df5412137a0e2f5eeb64399877184fd265"
+  },
+  {
+    "path": "skills/fahrplan/scripts/review.py",
+    "size_bytes": 1932,
+    "fnv1a32": 145431735,
+    "sha256": "85179fa2b0173f9e05400547b0dd8fe634c98d177e9e18301ef72e68bf4c515e"
+  },
+  {
+    "path": "skills/fahrplan/scripts/stress.py",
+    "size_bytes": 1862,
+    "fnv1a32": 900236790,
+    "sha256": "4d97381d8c07923d1641d0d1c45f04176dcec7bb41023bd058f6864d10075164"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_audit.py",
+    "size_bytes": 1194,
+    "fnv1a32": 2790527225,
+    "sha256": "db149cf7219a66251784e29cc0143e3dc9b4ef9e2be6be5edb9ba10ea28bb917"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_capacity.py",
+    "size_bytes": 1126,
+    "fnv1a32": 1169978317,
+    "sha256": "d66350fb7a71dfd485de05c95e2718ce25602d0bc7b886842bd75ac4ecff4a0d"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_change_store.py",
+    "size_bytes": 966,
+    "fnv1a32": 4223658830,
+    "sha256": "33f52fc251133460308d301369a5bdf203200185d11bb378fbfd08816e934885"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_changes.py",
+    "size_bytes": 858,
+    "fnv1a32": 3131105656,
+    "sha256": "6a85d383d8f1741b94dcb547fcd56aa57795f423df8e3e98a87d48786bd83e5d"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_conflicts.py",
+    "size_bytes": 432,
+    "fnv1a32": 1937693731,
+    "sha256": "6d41a127d738315a6138f4d973e6f9b6ee221c4252642e4a68f907bd7a5c0c6b"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_dense.py",
+    "size_bytes": 465,
+    "fnv1a32": 886974489,
+    "sha256": "261c2dd826c03066bff876342a7f330530bd0eeb21fb79fc10de9261a9a902aa"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_duties.py",
+    "size_bytes": 898,
+    "fnv1a32": 2527994151,
+    "sha256": "0b2b81f6bb93cfed368c4cc5ffbfebfd874783772cd51af183a7d09d0f7dff0a"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_engine.py",
+    "size_bytes": 765,
+    "fnv1a32": 1732867245,
+    "sha256": "a1f1cfff6fd7fa02bcc0c9ab105afa7d3c12f9341dd9bb7da29180fb6aa0004f"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_export.py",
+    "size_bytes": 825,
+    "fnv1a32": 3418833923,
+    "sha256": "571ce07b38c09077086eefe9e6778d8833ccd3fbf2ce3691101e209dfdc64339"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_export_large.py",
+    "size_bytes": 787,
+    "fnv1a32": 492566328,
+    "sha256": "78517ea30f1e8dcf86f572526107d49b521c08a80426d45bbb1826feeaaff73d"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_export_rows.py",
+    "size_bytes": 1085,
+    "fnv1a32": 3593841692,
+    "sha256": "5a3d0d41dca3df11964fe107140a3b79898f9787629c2c3f0a26a2c6580063a3"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_global_conflicts.py",
+    "size_bytes": 429,
+    "fnv1a32": 2221748439,
+    "sha256": "ef3a1530a50af115dfe0c527a46436f988227156e390f6d0749e0366e64221ea"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_intake.py",
+    "size_bytes": 898,
+    "fnv1a32": 1725539270,
+    "sha256": "f84d4c5cd38fd308cc9d734ffaebf5361db9c78b83a72b5fbedf8989fe4c862c"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_joint_wishes.py",
+    "size_bytes": 619,
+    "fnv1a32": 3975467027,
+    "sha256": "fd4777ff2f4bb55682abb3d4ec2b5a79ba47d0f750fc6b6624bded1ea95d6bad"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_layout.py",
+    "size_bytes": 1472,
+    "fnv1a32": 1856515862,
+    "sha256": "5c23bbfe87258a8bd789ccbe4ae7983c997b0648cc7f5b0df41cac30a61c4ce8"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_oracle.py",
+    "size_bytes": 929,
+    "fnv1a32": 2051538958,
+    "sha256": "e61a6e74e38c7cdc0782bd1267528b14c854c30b74619031f332f02f06bd41de"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_preferences.py",
+    "size_bytes": 544,
+    "fnv1a32": 2692986721,
+    "sha256": "c96ab41335c5a4ce44c107c343bec29be666eafabb6999ef8cf60c8231d29643"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_repair.py",
+    "size_bytes": 1001,
+    "fnv1a32": 627750119,
+    "sha256": "0b95b428c55523d4c647fb9a0b2ca258feebb380a2e42718b16298e573e410de"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_review.py",
+    "size_bytes": 1114,
+    "fnv1a32": 2139189423,
+    "sha256": "f637cc3dc6a12b7120c62e7616d719a7f8702864c1fa1d97bcf616528e79187a"
+  },
+  {
+    "path": "skills/fahrplan/scripts/test_variants.py",
+    "size_bytes": 756,
+    "fnv1a32": 1873218855,
+    "sha256": "0d277bcbed2407444d38e315f2d8c01ecaa1232572dde668c76246ac35d077b3"
+  },
+  {
+    "path": "skills/fahrplan/scripts/variants.py",
+    "size_bytes": 1023,
+    "fnv1a32": 1326096068,
+    "sha256": "042daec6b9cdc24f493005dcf844f409fd74bcb522c1aa22aeb27e14f4538f64"
+  }
+]

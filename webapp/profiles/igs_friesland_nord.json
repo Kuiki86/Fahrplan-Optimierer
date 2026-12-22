@@ -1,0 +1,93 @@
+{
+ "schema": "fahrplan-schulprofil/1",
+ "name": "IGS Friesland Nord",
+ "note": "Standorte: A und B liegen zusammen (Standort B), C ist getrennt. Reihenfolge: Raum vor Fach vor Jahrgang. Frühaufsicht: Ankunft zur 1. Stunde. Busaufsicht verlängert die Rückfahrt um 40 Minuten.",
+ "buildings": {
+  "A": "B",
+  "B": "B",
+  "C": "C"
+ },
+ "rooms": [
+  {
+   "pattern": "A\\d+",
+   "building": "A"
+  },
+  {
+   "pattern": "B\\d+",
+   "building": "B"
+  },
+  {
+   "pattern": "C\\d+|Con\\d+",
+   "building": "C"
+  }
+ ],
+ "subjects": [
+  {
+   "subject": "KU",
+   "building": "B"
+  },
+  {
+   "subject": "MU",
+   "building": "B"
+  },
+  {
+   "subject": "SP",
+   "building": "A"
+  },
+  {
+   "subject": "PH",
+   "building": "B",
+   "from": 5,
+   "to": 9
+  },
+  {
+   "subject": "CH",
+   "building": "B",
+   "from": 5,
+   "to": 9
+  },
+  {
+   "subject": "BI",
+   "building": "B",
+   "from": 5,
+   "to": 9
+  },
+  {
+   "subject": "PH",
+   "building": "C",
+   "from": 10,
+   "to": 13
+  },
+  {
+   "subject": "CH",
+   "building": "C",
+   "from": 10,
+   "to": 13
+  },
+  {
+   "subject": "BI",
+   "building": "C",
+   "from": 10,
+   "to": 13
+  }
+ ],
+ "years": [
+  {
+   "from": 5,
+   "to": 7,
+   "building": "A"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "building": "B"
+  },
+  {
+   "from": 10,
+   "to": 13,
+   "building": "C"
+  }
+ ],
+ "yellow_is_c": false,
+ "bus_duty_minutes": 40
+}

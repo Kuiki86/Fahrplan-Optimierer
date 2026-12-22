@@ -1,0 +1,272 @@
+[
+ {
+  "test": "engine boot in Pyodide",
+  "ok": true,
+  "detail": "5.3s"
+ },
+ {
+  "test": "integrity badge",
+  "ok": true,
+  "detail": "Engine V1.5.6 bereit · Prüfsummen aller 11 Engine-Dateien geprüft (Basis V1.5.5, freigegebene Änderung: engine.py)\nPDF-Leser wird im Hintergrund geladen (90 %)\ngeladen aus: Artefakt · Python 3.13.2 · SciPy 1.14.1 · ReportLab 4.4.9"
+ },
+ {
+  "test": "default school profile",
+  "ok": true,
+  "detail": "Schulprofil:\n IGS Friesland Nord \n(A+B → Standort B · C → Standort C) – ansehen/ändern"
+ },
+ {
+  "test": "profile shows A+B -> B, C -> C",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "profile edit validated and stored",
+  "ok": true,
+  "detail": "Profil gespeichert (in diesem Browser)."
+ },
+ {
+  "test": "profile reset",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "upload PDFs+ZIP parsed in browser",
+  "ok": true,
+  "detail": "1.3s 5 Datei(en) in 1 s eingelesen: 8 Stundenpläne, 8 Kürzel erkannt · 42 Stellen automatisch entschieden · 0 offen. Schulprofil „IGS Friesland Nord“: 0 Termine anderem Standort zugeordnet."
+ },
+ {
+  "test": "codes match native parser, automatic decisions shown",
+  "ok": true,
+  "detail": "browser ['8', '42', '0', '30 / 8']"
+ },
+ {
+  "test": "only genuinely open points remain (early note, later first lesson)",
+  "ok": true,
+  "detail": "offen 0 erwartet 0"
+ },
+ {
+  "test": "duplicate preselected",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "all points decided",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "confirmation required",
+  "ok": true,
+  "detail": "Von der Engine abgelehnt: Sichtprüfung erforderlich"
+ },
+ {
+  "test": "reviewed data from upload",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "period times prefilled",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "plan from uploaded PDFs audited",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "12 participants in config",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "solve disabled before confirmation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "day fixed",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "day excluded",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "day open",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "solve enabled after confirmation",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "browser solve + audit",
+  "ok": true,
+  "detail": "2.3s"
+ },
+ {
+  "test": "browser scores == native engine scores",
+  "ok": true,
+  "detail": "browser [0, 14, 21, 21, 46, 0, 58] native [0, 14, 21, 21, 46, 0, 58] (Audit bestanden\nOptimal · 7 Stufen bewiesen\nProfil: Ausgewogen (Standard))"
+ },
+ {
+  "test": "plan grid shows cars",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "week filter A",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "PDF export",
+  "ok": true,
+  "detail": "5514 bytes"
+ },
+ {
+  "test": "variants table",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "global conflict verification",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "fixed change accepted into journal",
+  "ok": true,
+  "detail": "Eintrag geprüft und übernommen."
+ },
+ {
+  "test": "flexible once change handled",
+  "ok": true,
+  "detail": "Eintrag geprüft und übernommen."
+ },
+ {
+  "test": "engine rejects trip removal with duty",
+  "ok": true,
+  "detail": "Von der Engine abgelehnt: Keine Fahrt trotz Aufsicht"
+ },
+ {
+  "test": "journal entries listed",
+  "ok": true,
+  "detail": "2"
+ },
+ {
+  "test": "journal file schema 1",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "changes applied and re-audited",
+  "ok": true,
+  "detail": "Geänderter Plan auditiert. 1 geänderte Zuordnungen · Reparatur: days · Kalenderwoche ab 2026-12-21 (B)\n\nFlexible Wünsche: 1 erfüllt. Alle Wünsche erfüllt.\n\nGeänderten Plan ansehen"
+ },
+ {
+  "test": "changed plan view",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "original still available",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "project file",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "project reload re-audited",
+  "ok": true,
+  "detail": "fa0473e2-94cb-436e-841f-b2fd29da2843: Projekt geladen – gespeicherter Plan erneut auditiert."
+ },
+ {
+  "test": "tampered project rejected",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "draft events prefilled",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "finalize blocked while points open",
+  "ok": true,
+  "detail": "Noch 1 Stelle(n) offen – bitte bei jeder eine Auswahl treffen."
+ },
+ {
+  "test": "bus duty marked, return 40 min later (profile)",
+  "ok": true,
+  "detail": "Kürzel\tMontag\tDienstag\tMittwoch\tDonnerstag\tFreitag\nQQ\t\nA 07:45–13:50 B Bus\nB 07:45–13:50 B Bus\n\t\nA frei\nB frei\n\t\nA frei\nB frei\n\t\nA frei\nB frei\n\t\nA frei\nB frei\n\nRR\t\nA 07:45–13:10 B\nB frei\n\t\nA frei\nB fr"
+ },
+ {
+  "test": "finalize blocked without confirmation",
+  "ok": true,
+  "detail": "Von der Engine abgelehnt: Sichtprüfung erforderlich"
+ },
+ {
+  "test": "reviewed data with bus duty",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "progress panel visible during load",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "engine download shows MB progress",
+  "ok": true,
+  "detail": "['engine: Engine wird gestartet …', 'engine: Verbindung zur Python-Laufzeit wird geprüft …', 'engine: Python-Laufzeit wird heruntergeladen …']"
+ },
+ {
+  "test": "panel shows stages and per-file progress",
+  "ok": true,
+  "detail": "['progT: Rechen-Engine wird geladen', 'progD: 5 Datei(en) werden übernommen …', 'progD: Python-Laufzeit wird heruntergeladen – 8,5 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 9,3 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 10,2 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 11 von 11,6 MB']"
+ },
+ {
+  "test": "panel closed and summary with duration",
+  "ok": true,
+  "detail": "5 Datei(en) in 20,7 s eingelesen: 8 Stundenpläne, 8 Kürzel erkannt · 42 Stellen automatisch entschieden · 0 offen."
+ },
+ {
+  "test": "large files requested (incognito memory cache may refetch >8 MB; see cache_test.py)",
+  "ok": true,
+  "detail": "{'/pyodide/pyodide.asm.wasm': 2, '/pyodide/python_stdlib.zip.wasm': 1, '/pyodide/numpy-2.2.5-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 1, '/pyodide/scipy-1.14.1-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 2, '/pyodide/pillow-11.3.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 1, '/pyodide/pymupdf-1.26.3-cp313-none-pyemscripten_2025_0_wasm32.whl.wasm': 2}"
+ },
+ {
+  "test": "slow-network import time",
+  "ok": true,
+  "detail": "22.7s with 6 MB/s"
+ },
+ {
+  "test": "cancel stops and reports",
+  "ok": true,
+  "detail": "Von der Engine abgelehnt: Einlesen abgebrochen."
+ },
+ {
+  "test": "engine restarted after cancel and import works",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "no horizontal overflow on phone",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "test": "no console/page errors",
+  "ok": true,
+  "detail": ""
+ }
+]

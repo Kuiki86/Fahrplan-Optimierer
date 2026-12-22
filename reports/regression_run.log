@@ -1,0 +1,23 @@
+PASS test_audit.py 0.418
+PASS test_capacity.py 0.474
+PASS test_change_store.py 0.413
+PASS test_changes.py 0.494
+PASS test_conflicts.py 0.432
+PASS test_changes_priority.py 6.384
+PASS test_dense.py 6.142
+PASS test_duties.py 0.608
+PASS test_engine.py 0.66
+PASS test_export.py 0.587
+PASS test_export_large.py 2.443
+PASS test_global_conflicts.py 0.325
+PASS test_export_rows.py 2.935
+PASS test_intake.py 0.411
+PASS test_joint_wishes.py 0.377
+PASS test_layout.py 0.434
+PASS test_preferences.py 0.315
+PASS test_oracle.py 1.1
+SKIP test_review.py 
+PASS test_variants.py 0.591
+PASS test_repair.py 8.042
+{'PASS': 20, 'FAIL': 0, 'SKIP': 1, 'TIMEOUT': 0}
+exit 0

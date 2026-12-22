@@ -1,0 +1,9 @@
+/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+  warnings.warn(
+{"seed": 42, "seconds": 27.74, "status": "optimal", "stages": 7, "scores": [0, 0, 1, 108, 0, -164, 7], "stats": {"hin": {"duties": 53, "cars": 21, "mixed": 4, "solo": 1}, "ab": {"duties": 59, "cars": 32, "mixed": 2, "solo": 13}}, "pages": 4, "blue": 53}
+{"seed": 43, "seconds": 17.08, "status": "optimal", "stages": 7, "scores": [0, 0, 2, 108, 0, -138, 2], "stats": {"hin": {"duties": 52, "cars": 21, "mixed": 1, "solo": 1}, "ab": {"duties": 57, "cars": 31, "mixed": 1, "solo": 13}}, "pages": 4, "blue": 51}
+{"seed": 44, "seconds": 4.9, "status": "optimal", "stages": 7, "scores": [0, 0, 3, 108, 0, -144, 7], "stats": {"hin": {"duties": 49, "cars": 19, "mixed": 1, "solo": 1}, "ab": {"duties": 55, "cars": 31, "mixed": 5, "solo": 11}}, "pages": 4, "blue": 48}
+
+real	0m50.358s
+user	0m49.392s
+sys	0m0.514s

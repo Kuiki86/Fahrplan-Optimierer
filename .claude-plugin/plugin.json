@@ -1,0 +1,15 @@
+{
+  "name": "fahrplan-optimierer",
+  "version": "1.7.2",
+  "description": "Untis-Stundenpläne auswerten, schulische Fahrgemeinschaften für A- und B-Wochen ohne zusätzliche Wartezeit optimieren, auditieren und exportieren – mit interaktiver Web-Oberfläche auf der unveränderten Engine V1.5.5.",
+  "author": {
+    "name": "Fahrplan-Projekt"
+  },
+  "keywords": [
+    "Untis",
+    "Fahrplan",
+    "Fahrgemeinschaft",
+    "Schule"
+  ],
+  "license": "AGPL-3.0-only"
+}

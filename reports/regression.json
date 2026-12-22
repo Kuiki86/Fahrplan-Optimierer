@@ -1,0 +1,155 @@
+{
+  "summary": {
+    "PASS": 20,
+    "FAIL": 0,
+    "SKIP": 1,
+    "TIMEOUT": 0
+  },
+  "results": [
+    {
+      "test": "test_audit.py",
+      "status": "PASS",
+      "seconds": 0.294,
+      "stdout": "PASS independent audit and release mutations\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_capacity.py",
+      "status": "PASS",
+      "seconds": 0.335,
+      "stdout": "PASS individual capacity, passenger exception, global rejection\nPASS van capacity and explicit default\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_change_store.py",
+      "status": "PASS",
+      "seconds": 0.287,
+      "stdout": "ledger, date, fixed, flexible rejection OK\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_changes.py",
+      "status": "PASS",
+      "seconds": 0.346,
+      "stdout": "PASS overrides, original, stability, unknown period\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_changes_priority.py",
+      "status": "PASS",
+      "seconds": 6.273,
+      "stdout": "PASS changes_priority [0, 2, 9, 40, 0, -73, 0] [0, 13, 9, 40, 0, -83, 0] optimal optimal\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_conflicts.py",
+      "status": "PASS",
+      "seconds": 0.312,
+      "stdout": "conflicts OK\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_dense.py",
+      "status": "PASS",
+      "seconds": 5.189,
+      "stdout": "10 0.93 optimal 7 [0, 0, 0, 40, 0, -68, 0]\n30 1.74 optimal 7 [0, 0, 0, 120, 0, -216, 0]\n40 2.44 optimal 7 [0, 0, 0, 160, 0, -290, 0]\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_duties.py",
+      "status": "PASS",
+      "seconds": 0.465,
+      "stdout": "PASS duty grouping, solo bus, oracle, PDF blue\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_engine.py",
+      "status": "PASS",
+      "seconds": 0.475,
+      "stdout": "PASS: fairness, building separation, mobility, missing trip, review gate\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_export.py",
+      "status": "PASS",
+      "seconds": 0.565,
+      "stdout": "PASS PDF and audit gate\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_export_large.py",
+      "status": "PASS",
+      "seconds": 3.149,
+      "stdout": "pages 2 status optimal\n1 2533 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688)\n2 2603 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688)\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_export_rows.py",
+      "status": "PASS",
+      "seconds": 2.858,
+      "stdout": "optimal\n0 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688) 2127\n1 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688) 897\n2 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688) 2189\n3 Rect(0.0, 0.0, 841.8897705078125, 595.2755737304688) 898\nPASS aligned rows\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_global_conflicts.py",
+      "status": "PASS",
+      "seconds": 0.32,
+      "stdout": "PASS: infeasibility and expired budget\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_intake.py",
+      "status": "PASS",
+      "seconds": 0.37,
+      "stdout": "PASS: batch, duplicate, ZIP, invalid PDF, review gate\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_joint_wishes.py",
+      "status": "PASS",
+      "seconds": 0.331,
+      "stdout": "joint wishes PASS\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_layout.py",
+      "status": "PASS",
+      "seconds": 0.389,
+      "stdout": "PASS: split WA/WB, white field, double lesson, ambiguous marker, review gate\n",
+      "stderr": "/usr/local/lib/python3.13/site-packages/fitz/__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.\n  warnings.warn(\n"
+    },
+    {
+      "test": "test_oracle.py",
+      "status": "PASS",
+      "seconds": 1.084,
+      "stdout": "PASS 36 exhaustive comparisons\n5 0.02 [0, 0, 40, 20, 0, -16, 0]\n10 0.03 [0, 0, 80, 40, 0, -36, 0]\n20 0.04 [0, 0, 160, 80, 0, -76, 0]\n40 0.07 [0, 0, 320, 160, 0, -156, 0]\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_preferences.py",
+      "status": "PASS",
+      "seconds": 0.362,
+      "stdout": "PASS preferences and solo objective\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_repair.py",
+      "status": "PASS",
+      "seconds": 8.509,
+      "stdout": "baseline optimal\n1 2.8 2 days\n5 2.67 2 days\n15 2.32 3 days\n",
+      "stderr": ""
+    },
+    {
+      "test": "test_review.py",
+      "status": "SKIP",
+      "reason": "Original PDF fixture not supplied"
+    },
+    {
+      "test": "test_variants.py",
+      "status": "PASS",
+      "seconds": 0.585,
+      "stdout": "PASS variants, tradeoff, audit, deduplication\n",
+      "stderr": ""
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Abschlussaudit 1.2.3
+Vier Testprogramme erfolgreich: test_layout.py (synthetische Vektor-PDF mit getrennten WA/WB-Feldern, weißem Feld, Doppelstunde, mehrdeutiger Woche, Bus unterhalb Raster, Freigabesperre), test_engine.py, test_intake.py, test_review.py (mit Original-PDF außerhalb des Pakets). Keine Originaldaten im Paket. Freigabe nur für kontrollierten Import mit Sichtprüfung; keine universelle Layoutgarantie. Reale Mehrpersonenvalidierung in Phase 6. Solver unverändert.

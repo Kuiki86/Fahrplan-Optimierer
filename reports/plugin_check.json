@@ -1,0 +1,11 @@
+{
+ "plugin": "fahrplan-optimierer",
+ "version": "1.6.0",
+ "skills": [
+  "skills/fahrplan/SKILL.md"
+ ],
+ "errors": [],
+ "warnings": [
+  "CLAUDE.md im Plugin-Root wird nicht als Kontext geladen (Entwicklungsdatei)"
+ ]
+}

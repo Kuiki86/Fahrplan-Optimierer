@@ -1,0 +1,5 @@
+OK: 39 original files verified
+PASS bridge: integrity, validation, solve/audit/view, 3/5 capacity, preferences, variants, verify, changes, plan, journal, review gate, export gate
+PASS bridge import: PDFs + ZIP + duplicate + broken file, identical to native batch, period suggestions
+PASS profile: rules room > subject > year, validation, import with profile, changes_priority via bridge
+{'PASS': 20, 'FAIL': 0, 'SKIP': 1, 'TIMEOUT': 0}

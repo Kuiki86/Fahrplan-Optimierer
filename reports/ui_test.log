@@ -1,0 +1,86 @@
+PASS engine boot in Pyodide 5.3s
+PASS integrity badge Engine V1.5.6 bereit · Prüfsummen aller 11 Engine-Dateien geprüft (Basis V1.5.5, freigegebene Änderung: engine.py)
+PDF-Leser wird im Hintergrund geladen (90 %)
+geladen aus: Artefakt · Python 3.13.2 · SciPy 1.14.1 · ReportLab 4.4.9
+PASS default school profile Schulprofil:
+ IGS Friesland Nord 
+(A+B → Standort B · C → Standort C) – ansehen/ändern
+PASS profile shows A+B -> B, C -> C 
+PASS profile edit validated and stored Profil gespeichert (in diesem Browser).
+PASS profile reset 
+PASS upload PDFs+ZIP parsed in browser 1.3s 5 Datei(en) in 1 s eingelesen: 8 Stundenpläne, 8 Kürzel erkannt · 42 Stellen automatisch entschieden · 0 offen. Schulprofil „IGS Friesland Nord“: 0 Termine anderem Standort zugeordnet.
+PASS codes match native parser, automatic decisions shown browser ['8', '42', '0', '30 / 8']
+PASS only genuinely open points remain (early note, later first lesson) offen 0 erwartet 0
+PASS duplicate preselected 
+PASS all points decided 
+PASS confirmation required Von der Engine abgelehnt: Sichtprüfung erforderlich
+PASS reviewed data from upload 
+PASS period times prefilled 
+PASS plan from uploaded PDFs audited 
+PASS 12 participants in config 
+PASS solve disabled before confirmation 
+PASS day fixed 
+PASS day excluded 
+PASS day open 
+PASS solve enabled after confirmation 
+PASS browser solve + audit 2.3s
+PASS browser scores == native engine scores browser [0, 14, 21, 21, 46, 0, 58] native [0, 14, 21, 21, 46, 0, 58] (Audit bestanden
+Optimal · 7 Stufen bewiesen
+Profil: Ausgewogen (Standard))
+PASS plan grid shows cars 
+PASS week filter A 
+PASS PDF export 5514 bytes
+PASS variants table 
+PASS global conflict verification 
+PASS fixed change accepted into journal Eintrag geprüft und übernommen.
+PASS flexible once change handled Eintrag geprüft und übernommen.
+PASS engine rejects trip removal with duty Von der Engine abgelehnt: Keine Fahrt trotz Aufsicht
+PASS journal entries listed 2
+PASS journal file schema 1 
+PASS changes applied and re-audited Geänderter Plan auditiert. 1 geänderte Zuordnungen · Reparatur: days · Kalenderwoche ab 2026-12-21 (B)
+
+Flexible Wünsche: 1 erfüllt. Alle Wünsche erfüllt.
+
+Geänderten Plan ansehen
+PASS changed plan view 
+PASS original still available 
+PASS project file 
+PASS project reload re-audited fa0473e2-94cb-436e-841f-b2fd29da2843: Projekt geladen – gespeicherter Plan erneut auditiert.
+PASS tampered project rejected 
+PASS draft events prefilled 
+PASS finalize blocked while points open Noch 1 Stelle(n) offen – bitte bei jeder eine Auswahl treffen.
+PASS bus duty marked, return 40 min later (profile) Kürzel	Montag	Dienstag	Mittwoch	Donnerstag	Freitag
+QQ	
+A 07:45–13:50 B Bus
+B 07:45–13:50 B Bus
+	
+A frei
+B frei
+	
+A frei
+B frei
+	
+A frei
+B frei
+	
+A frei
+B frei
+
+RR	
+A 07:45–13:10 B
+B frei
+	
+A frei
+B fr
+PASS finalize blocked without confirmation Von der Engine abgelehnt: Sichtprüfung erforderlich
+PASS reviewed data with bus duty 
+PASS progress panel visible during load 
+PASS engine download shows MB progress ['engine: Engine wird gestartet …', 'engine: Verbindung zur Python-Laufzeit wird geprüft …', 'engine: Python-Laufzeit wird heruntergeladen …']
+PASS panel shows stages and per-file progress ['progT: Rechen-Engine wird geladen', 'progD: 5 Datei(en) werden übernommen …', 'progD: Python-Laufzeit wird heruntergeladen – 8,5 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 9,3 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 10,2 von 11,6 MB', 'progD: Python-Laufzeit wird heruntergeladen – 11 von 11,6 MB']
+PASS panel closed and summary with duration 5 Datei(en) in 20,7 s eingelesen: 8 Stundenpläne, 8 Kürzel erkannt · 42 Stellen automatisch entschieden · 0 offen.
+PASS large files requested (incognito memory cache may refetch >8 MB; see cache_test.py) {'/pyodide/pyodide.asm.wasm': 2, '/pyodide/python_stdlib.zip.wasm': 1, '/pyodide/numpy-2.2.5-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 1, '/pyodide/scipy-1.14.1-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 2, '/pyodide/pillow-11.3.0-cp313-cp313-pyemscripten_2025_0_wasm32.whl.wasm': 1, '/pyodide/pymupdf-1.26.3-cp313-none-pyemscripten_2025_0_wasm32.whl.wasm': 2}
+PASS slow-network import time 22.7s with 6 MB/s
+PASS cancel stops and reports Von der Engine abgelehnt: Einlesen abgebrochen.
+PASS engine restarted after cancel and import works 
+PASS no horizontal overflow on phone 
+PASS no console/page errors 

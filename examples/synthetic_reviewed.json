@@ -1,0 +1,335 @@
+{
+  "rows": [
+    {
+      "code": "AA",
+      "week": "A",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "A",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "A",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "A",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "A",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "A",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "A",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "A",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "A",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "A",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "A",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "A",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "A",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "A",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "A",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "A",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "B",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "B",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "B",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "B",
+      "day": 0,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "B",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "B",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "B",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "B",
+      "day": 1,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "B",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "B",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "B",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "B",
+      "day": 2,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "AA",
+      "week": "B",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "BB",
+      "week": "B",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "CC",
+      "week": "B",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    },
+    {
+      "code": "DD",
+      "week": "B",
+      "day": 3,
+      "start": "07:45",
+      "end": "13:10",
+      "building": "B",
+      "end_building": "B",
+      "changes": 0
+    }
+  ],
+  "reviewed": true,
+  "issues": [],
+  "period_times": {
+    "hin": {
+      "07:45": 1
+    },
+    "ab": {
+      "13:10": 7
+    }
+  },
+  "synthetic": true
+}
