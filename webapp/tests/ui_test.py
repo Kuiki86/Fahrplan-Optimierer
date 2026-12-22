@@ -58,7 +58,9 @@ with sync_playwright() as p:
     # --- school profile
     check('default school profile', 'IGS Friesland Nord' in pg.inner_text('#profBox'), pg.inner_text('#profBox')[:120])
     pg.click('#profBox summary')
-    check('profile shows A+B -> B, C -> C', 'A+B → Standort B' in pg.inner_text('#profBox summary'))
+    check('profile shows A+B -> Standort 1, C -> Standort 2', 'A+B → Standort 1' in pg.inner_text('#profBox summary') and 'C → Standort 2' in pg.inner_text('#profBox summary'), pg.inner_text('#profBox summary'))
+    locs = pg.eval_on_selector_all('#pfB tbody tr', "rs=>rs.map(r=>r.querySelector('input').value+'='+r.querySelector('select').selectedOptions[0].text)")
+    check('editor shows Standort 1/2', locs == ['A=1', 'B=1', 'C=2'], str(locs))
     pg.click('[data-add=pfS]'); r = pg.locator('#pfS tbody tr').last
     r.locator('[data-k=s]').fill('wn'); r.locator('[data-k=s]').dispatch_event('change'); pg.wait_for_selector('#pfMsg .note')
     stored = pg.evaluate("JSON.parse(localStorage.getItem('fahrplan.schulprofil.v1'))")

@@ -38,7 +38,7 @@ def check_profile(profile):
         raise ValueError('Kein Schulprofil (schema fahrplan-schulprofil/1)')
     b = profile.get('buildings')
     if not isinstance(b, dict) or not b or any(not re.fullmatch(r'[A-Za-z0-9]{1,6}', k) or v not in ('B', 'C') for k, v in b.items()):
-        raise ValueError('Gebäude: Name 1–6 Zeichen, Standort B oder C')
+        raise ValueError('Gebäude: Name 1–6 Zeichen, Standort 1 oder 2')
     for r in profile.get('rooms', []):
         try:
             re.compile(r['pattern'])
@@ -248,5 +248,5 @@ def supplement(path, parsed, profile=None, stats=None):
                 if box and building != '?':
                     s, e = rows[box['slots'][0]]['start'], rows[box['slots'][-1]]['end']
                     issue['auto'] = dict(choice='AB', building=building, start=s, end=e,
-                                         reason=f'kein WA/WB im Kasten – gilt jede Woche ({s}–{e}, Standort {building})')
+                                         reason=f'kein WA/WB im Kasten – gilt jede Woche ({s}–{e}, Standort {"1" if building == "B" else "2"})')
     return parsed

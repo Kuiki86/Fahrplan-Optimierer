@@ -275,15 +275,19 @@ async function load(obj,label){
 const PKEY='fahrplan.schulprofil.v1';
 function loadStoredProfile(){try{const t=localStorage.getItem(PKEY);return t?JSON.parse(t):null}catch(e){return null}}
 function storeProfile(){try{localStorage.setItem(PKEY,JSON.stringify(S.profile))}catch(e){}}
-function profText(p){const g={};for(const[k,v]of Object.entries(p.buildings||{}))(g[v]??=[]).push(k);return Object.entries(g).map(([l,ks])=>ks.join('+')+' → Standort '+l).join(' · ')}
+/* Standorte: intern B/C (Engine), angezeigt als 1/2 */
+const LOC={B:'1',C:'2'};
+function locName(l){const ks=Object.entries(S.profile?.buildings||{}).filter(([k,v])=>v===l).map(([k])=>k);return'Standort '+(LOC[l]||l)+(ks.length?' (Gebäude '+ks.join(', ')+')':'')}
+const locOpts=(v,blank)=>(blank?`<option value="" ${!v?'selected':''}>?</option>`:'')+['B','C'].map(l=>`<option value="${l}" ${v===l?'selected':''}>${LOC[l]}</option>`).join('');
+function profText(p){const g={};for(const[k,v]of Object.entries(p.buildings||{}))(g[v]??=[]).push(k);return Object.entries(g).sort().map(([l,ks])=>ks.join('+')+' → Standort '+(LOC[l]||l)).join(' · ')}
 function renderProfile(open){
  const el=$('#profBox'),P=S.profile;if(!P){el.innerHTML='';return}
  const names=Object.keys(P.buildings),bsel=(v,k)=>`<select data-k="${k}">${names.map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select>`,del='<td><button data-prm aria-label="Zeile entfernen">✕</button></td>';
  el.innerHTML=`<details class="prof" ${open?'open':''}><summary>Schulprofil: <b>&nbsp;${esc(P.name)}&nbsp;</b> <span class="mute">(${esc(profText(P))}) – ansehen/ändern</span></summary>
- <p class="mute">Legt fest, welches Gebäude ein Kasten im Stundenplan bedeutet: zuerst der Raum, dann das Fach, dann der Jahrgang. Die Fahrplanung unterscheidet zwei Standorte (B und C); Gebäude, die zusammen liegen, bekommen denselben Standort.</p>
+ <p class="mute">Legt fest, welches Gebäude ein Kasten im Stundenplan bedeutet: zuerst der Raum, dann das Fach, dann der Jahrgang. Die Fahrplanung unterscheidet zwei Standorte (1 und 2); Gebäude, die zusammen liegen, bekommen denselben Standort.</p>
  <div class="form"><label>Name der Schule<input type="text" id="pfName" value="${esc(P.name)}"></label></div>
- <h4>Gebäude</h4><div class="scroll"><table id="pfB"><thead><tr><th>Gebäude</th><th>Standort für die Fahrt</th><th></th></tr></thead><tbody>
- ${Object.entries(P.buildings).map(([n,l])=>`<tr><td><input type="text" data-k="n" value="${esc(n)}" maxlength="6"></td><td><select data-k="l"><option ${l==='B'?'selected':''}>B</option><option ${l==='C'?'selected':''}>C</option></select></td>${del}</tr>`).join('')}</tbody></table></div>
+ <h4>Gebäude</h4><div class="scroll"><table id="pfB"><thead><tr><th>Gebäude</th><th>Standort für die Fahrt (1 oder 2)</th><th></th></tr></thead><tbody>
+ ${Object.entries(P.buildings).map(([n,l])=>`<tr><td><input type="text" data-k="n" value="${esc(n)}" maxlength="6"></td><td><select data-k="l" aria-label="Standort">${locOpts(l)}</select></td>${del}</tr>`).join('')}</tbody></table></div>
  <div class="row"><button data-add="pfB">Gebäude hinzufügen</button></div>
  <h4>Räume</h4><div class="scroll"><table id="pfR"><thead><tr><th>Raum-Muster (z. B. A\\d+ = A und Ziffern)</th><th>Gebäude</th><th></th></tr></thead><tbody>
  ${(P.rooms||[]).map(r=>`<tr><td><input type="text" data-k="p" value="${esc(r.pattern)}"></td><td>${bsel(r.building,'b')}</td>${del}</tr>`).join('')}</tbody></table></div>
@@ -296,7 +300,7 @@ function renderProfile(open){
  <small class="mute">Q1 = 12, Q2 = 13.</small>
  <div class="row"><button data-add="pfY">Jahrgangsregel hinzufügen</button></div>
  <h4>Aufsichten</h4><div class="form"><label>Busaufsicht verlängert die Rückfahrt um (Minuten)<input type="number" id="pfBus" min="0" max="120" value="${esc(P.bus_duty_minutes??0)}"></label></div>
- <label class="row"><input type="checkbox" id="pfYellow" ${P.yellow_is_c?'checked':''} style="width:24px;height:24px"> Gelbe Kästen bedeuten Gebäude C (nur wenn der Plan so eingefärbt ist)</label>
+ <label class="row"><input type="checkbox" id="pfYellow" ${P.yellow_is_c?'checked':''} style="width:24px;height:24px"> Gelbe Kästen bedeuten Standort 2 (nur wenn der Plan so eingefärbt ist)</label>
  <div class="row"><button id="pfSave">Profil als Datei sichern</button><label>Profil laden <input type="file" id="pfLoad" accept=".json"></label><button id="pfReset">Standardprofil wiederherstellen</button></div>
  <div id="pfMsg"></div></details>`;
  const box=el.querySelector('details');
@@ -351,10 +355,10 @@ function renderSummary(){
  if(!S.data){el.innerHTML='';return}
  const cs=codes(),duties=S.data.rows.filter(r=>r.early_duty||r.bus_duty).length;
  const cell=(c,d)=>['A','B'].map(w=>{const r=rowOf(c,w,d);if(!r)return`<span class="w mute">${w} frei</span>`;
-  return`<span class="w">${w} ${esc(hm(r.start))}–${esc(hm(r.end))} <span class="${r.building==='C'?'c':''}">${esc(r.building)}</span>${r.end_building&&r.end_building!==r.building?'→<span class="'+(r.end_building==='C'?'c':'')+'">'+esc(r.end_building)+'</span>':''}${r.early_duty?' <span class="tag" title="Frühaufsicht">Früh</span>':''}${r.bus_duty?' <span class="tag" title="Busaufsicht">Bus</span>':''}</span>`}).join('');
+  return`<span class="w">${w} ${esc(hm(r.start))}–${esc(hm(r.end))} <span class="${r.building==='C'?'c':''}">St. ${esc(LOC[r.building]||r.building)}</span>${r.end_building&&r.end_building!==r.building?'→<span class="'+(r.end_building==='C'?'c':'')+'">'+esc(LOC[r.end_building]||r.end_building)+'</span>':''}${r.early_duty?' <span class="tag" title="Frühaufsicht">Früh</span>':''}${r.bus_duty?' <span class="tag" title="Busaufsicht">Bus</span>':''}</span>`}).join('');
  el.innerHTML=`<div class="kpis"><div><b>${cs.length}</b><small>Teilnehmende Kürzel</small></div><div><b>${S.data.rows.length}</b><small>Anwesenheitstage A+B</small></div><div><b>${duties}</b><small>Tage mit bestätigter Aufsicht</small></div><div><b>${S.data.reviewed?'ja':'nein'}</b><small>Sichtprüfung bestätigt</small></div></div>
  <h3>Anwesenheit je Woche und Tag</h3><div class="scroll"><table class="pres stack"><thead><tr><th>Kürzel</th>${DAYL.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c)}</b></td>${[0,1,2,3,4].map(d=>`<td>${cell(c,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- <small>Unterstrichen: C-Gebäude · Früh/Bus: bestätigte Aufsicht</small>`}
+ <small>St. = Standort für die Fahrt · unterstrichen: Standort 2 · Früh/Bus: bestätigte Aufsicht</small>`}
 
 /* ---------- 2 Terminprüfung ---------- */
 let REV=null;
@@ -393,12 +397,12 @@ function options(x){const k=issueKind(x);
  if(k==='dup')return[['ignore','Doppelte ignorieren']];
  if(k==='file')return[['skip','Ohne diese Datei weiter'],['manual','Termine trage ich unten von Hand ein']];
  if(k==='dupday')return[['manual','Termine unten korrigiert']];
- if(k==='building')return[['B','Gebäude B'],['C','Gebäude C']];
+ if(k==='building')return[['B',locName('B')],['C',locName('C')]];
  if(k==='week'){const o=[];if(x.auto?.choice==='AB'||slotTimes(x.slots||[]))o.push(['AB','gilt jede Woche'],['A','nur Woche A'],['B','nur Woche B']);o.push(['none','kein Termin'],['manual','unten von Hand']);return o}
  if(k==='duty'){const bm=busMinutes(),o=[['early','Frühaufsicht – Fahrzeit bleibt'],['bus',bm?`Busaufsicht – Rückfahrt ${bm} min später`:'Busaufsicht – Fahrzeit bleibt']];if(x.auto?.first_slot>1)o.push(['early_arrive','Frühaufsicht – Ankunft zur 1. Stunde']);o.push(['none','nicht fahrtrelevant']);return o}
  return[['ok','geprüft'],['manual','unten von Hand']]}
 function decisionText(x,i){const c=REV.choice[i],e=REV.extra[i]||{},o=options(x).find(o=>o[0]===c);if(!o)return'';
- let t=o[1];if(issueKind(x)==='week'&&['A','B','AB'].includes(c))t+=`, Gebäude ${e.building||'?'}`;
+ let t=o[1];if(issueKind(x)==='week'&&['A','B','AB'].includes(c))t+=`, Standort ${LOC[e.building]||'?'}`;
  if(REV.auto[i]&&c===(x.auto?.choice??(issueKind(x)==='dup'?'ignore':null)))t+=' – automatisch: '+REV.auto[i];
  return t+' (Sichtprüfung)'}
 function choose(x,i,c){REV.choice[i]=c;
@@ -442,12 +446,12 @@ function overview(){
  const codes=Object.keys(REV.include).filter(c=>REV.include[c]),ev=finalEvents();
  const cell=(c,d)=>['A','B'].map(w=>{const es=ev.filter(e=>e.code===c&&e.day===d&&e.week.includes(w)).sort((a,b)=>toMin(a.start)-toMin(b.start));
   if(!es.length)return`<span class="w mute">${w} frei</span>`;const f=es[0],l=es[es.length-1];
-  return`<span class="w">${w} ${esc(f.start)}–${esc(l.end)} <span class="${f.building==='C'?'c':''}">${esc(f.building||'?')}</span>${f.kind==='early_duty'?' <span class="tag">Früh</span>':''}${l.kind==='bus_duty'?' <span class="tag">Bus</span>':''}</span>`}).join('');
+  return`<span class="w">${w} ${esc(f.start)}–${esc(l.end)} <span class="${f.building==='C'?'c':''}">St. ${esc(LOC[f.building]||'?')}</span>${f.kind==='early_duty'?' <span class="tag">Früh</span>':''}${l.kind==='bus_duty'?' <span class="tag">Bus</span>':''}</span>`}).join('');
  return`<div class="scroll"><table class="pres stack"><thead><tr><th>Kürzel</th>${DAYL.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${codes.map(c=>`<tr><td><b>${esc(c)}</b></td>${[0,1,2,3,4].map(d=>`<td>${cell(c,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
 function issueCard(i){const iss=S.draft.issues,x=iss[i],[t,d]=issueText(x),c=REV.choice[i],e=REV.extra[i]||{};
  return`<div class="issue ${c?'done':''}" data-iss="${i}"><h4>${esc(t)}</h4><div>${esc(d)}</div>
   <div class="opts">${options(x).map(([k,l])=>`<button data-opt="${esc(k)}" aria-pressed="${c===k}">${esc(l)}</button>`).join('')}</div>
-  ${(issueKind(x)==='week'&&['A','B','AB'].includes(c))?`<div class="times">${esc((e.start||'')+'–'+(e.end||''))} <label>Gebäude <select data-x="building">${['B','C'].map(w=>`<option ${e.building===w?'selected':''}>${w}</option>`).join('')}</select></label></div>`:''}
+  ${(issueKind(x)==='week'&&['A','B','AB'].includes(c))?`<div class="times">${esc((e.start||'')+'–'+(e.end||''))} <label>Standort <select data-x="building">${locOpts(e.building)}</select></label></div>`:''}
   </div>`}
 function renderReview(){
  const el=$('#reviewBody');
@@ -467,15 +471,15 @@ function renderReview(){
  ${auto.map(issueCard).join('')}</details>`:''}
  ${fin.merged.length?`<div class="note">${fin.merged.length} überlappende Termine derselben Person wurden zusammengefasst – für die Fahrt zählt nur die Anwesenheit.<details><summary>Welche?</summary><small>${fin.merged.map(esc).join('<br>')}</small></details></div>`:''}
  <h3>Übersicht zum Abgleich mit den Originalplänen</h3>${overview()}
- <small>Erster bis letzter Pflichttermin je Woche, Aufsichten eingerechnet · unterstrichen: C-Gebäude · Früh/Bus: Aufsicht</small>
+ <small>Erster bis letzter Pflichttermin je Woche, Aufsichten eingerechnet · St. = Standort · unterstrichen: Standort 2 · Früh/Bus: Aufsicht</small>
  <p class="mute">Erkanntes Stundenraster – Beginn: ${esc(ptTxt('hin'))} · Ende: ${esc(ptTxt('ab'))}</p>
  <details><summary>Alle Termine im Detail bearbeiten (${REV.events.length})</summary>
- <div class="scroll"><table class="ev"><thead><tr><th>Kürzel</th><th>Woche</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Gebäude</th><th>Art</th><th></th></tr></thead><tbody>
+ <div class="scroll"><table class="ev"><thead><tr><th>Kürzel</th><th>Woche</th><th>Tag</th><th>Beginn</th><th>Ende</th><th>Standort</th><th>Art</th><th></th></tr></thead><tbody>
  ${REV.events.map((e,i)=>`<tr data-i="${i}"><td><input type="text" data-f="code" value="${esc(e.code)}" maxlength="6"></td>
  <td><select data-f="week">${['A','B','AB'].map(w=>`<option ${e.week===w?'selected':''}>${w}</option>`).join('')}</select></td>
  <td><select data-f="day">${DAYS.map((d,j)=>`<option value="${j}" ${e.day===j?'selected':''}>${d}</option>`).join('')}</select></td>
  <td><input type="time" data-f="start" value="${esc(e.start)}"></td><td><input type="time" data-f="end" value="${esc(e.end)}"></td>
- <td><select data-f="building"><option value="" ${!e.building?'selected':''}>?</option><option ${e.building==='B'?'selected':''}>B</option><option ${e.building==='C'?'selected':''}>C</option></select></td>
+ <td><select data-f="building">${locOpts(e.building,true)}</select></td>
  <td><select data-f="kind"><option value="">Unterricht/Termin</option><option value="early_duty" ${e.kind==='early_duty'?'selected':''}>Frühaufsicht</option><option value="bus_duty" ${e.kind==='bus_duty'?'selected':''}>Busaufsicht</option></select></td>
  <td><button data-del="${i}" aria-label="Termin entfernen">✕</button></td></tr>`).join('')}</tbody></table></div>
  <div class="row"><button id="addEv">Termin hinzufügen</button></div></details>
@@ -592,7 +596,7 @@ function renderPlan(){
  <div class="row"><span>Woche:</span><span class="seg">${[['AB','A + B'],['A','A'],['B','B']].map(([k,l])=>`<button data-week="${k}" aria-pressed="${S.week===k}">${l}</button>`).join('')}</span></div>
  <h3>Hinfahrten</h3>${gridHtml(a.view,'hin')}
  <h3>Rückfahrten</h3>${gridHtml(a.view,'ab')}
- <small>Fett: Fahrer · Unterstrichen: C-Gebäude · (A)/(B): nur diese Woche · ohne Marker: beide Wochen · Blau: Frühaufsicht (Hin) / Busaufsicht (Ab)</small>
+ <small>Fett: Fahrer · Unterstrichen: Standort 2 · (A)/(B): nur diese Woche · ohne Marker: beide Wochen · Blau: Frühaufsicht (Hin) / Busaufsicht (Ab)</small>
  <h3>Fahrtage je Kürzel</h3><div class="scroll"><table class="stack"><thead><tr><th>Kürzel</th><th>A</th><th>B</th><th>Summe</th><th>Ziel</th></tr></thead><tbody>${cs.map(c=>{const A=ft[c+'-A']||0,B=ft[c+'-B']||0,p=(a.data.driver_preferences||{})[c]||{},t=p.can_drive===false?0:(p.target??2);return`<tr><td><b>${esc(c)}</b></td><td>${A}</td><td>${B}</td><td>${A+B}</td><td>${t}/Woche</td></tr>`}).join('')}</tbody></table></div>
  ${diagHtml(a.diagnosis)}
  <div id="verifyOut"></div><div id="variantsOut"></div>
